@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plays of Tomorrow — Arcade Néon</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome pour les pièces d'échecs et icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js pour les effets sonores néon -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-red: #ff003c;
+            --neon-yellow: #ffe600;
+            --neon-green: #00ff66;
+            --bg-dark: #07070d;
+            --card-bg: rgba(16, 18, 30, 0.85);
+            --glow-multiplier: 1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(0, 243, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(255, 0, 60, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(0, 255, 102, 0.07) 0%, transparent 45%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Effets Néon Personnalisés */
+        .neon-text-blue {
+            color: var(--neon-blue);
+            text-shadow: 0 0 calc(8px * var(--glow-multiplier)) rgba(0, 243, 255, 0.7), 0 0 calc(20px * var(--glow-multiplier)) rgba(0, 243, 255, 0.4);
+        }
+        .neon-text-red {
+            color: var(--neon-red);
+            text-shadow: 0 0 calc(8px * var(--glow-multiplier)) rgba(255, 0, 60, 0.7), 0 0 calc(20px * var(--glow-multiplier)) rgba(255, 0, 60, 0.4);
+        }
+        .neon-text-yellow {
+            color: var(--neon-yellow);
+            text-shadow: 0 0 calc(8px * var(--glow-multiplier)) rgba(255, 230, 0, 0.7), 0 0 calc(20px * var(--glow-multiplier)) rgba(255, 230, 0, 0.4);
+        }
+        .neon-text-green {
+            color: var(--neon-green);
+            text-shadow: 0 0 calc(8px * var(--glow-multiplier)) rgba(0, 255, 102, 0.7), 0 0 calc(20px * var(--glow-multiplier)) rgba(0, 255, 102, 0.4);
+        }
+
+        .neon-border-blue {
+            border: 1px solid var(--neon-blue);
+            box-shadow: 0 0 calc(12px * var(--glow-multiplier)) rgba(0, 243, 255, 0.35), inset 0 0 calc(8px * var(--glow-multiplier)) rgba(0, 243, 255, 0.15);
+        }
+        .neon-border-red {
+            border: 1px solid var(--neon-red);
+            box-shadow: 0 0 calc(12px * var(--glow-multiplier)) rgba(255, 0, 60, 0.35), inset 0 0 calc(8px * var(--glow-multiplier)) rgba(255, 0, 60, 0.15);
+        }
+        .neon-border-yellow {
+            border: 1px solid var(--neon-yellow);
+            box-shadow: 0 0 calc(12px * var(--glow-multiplier)) rgba(255, 230, 0, 0.35), inset 0 0 calc(8px * var(--glow-multiplier)) rgba(255, 230, 0, 0.15);
+        }
+        .neon-border-green {
+            border: 1px solid var(--neon-green);
+            box-shadow: 0 0 calc(12px * var(--glow-multiplier)) rgba(0, 255, 102, 0.35), inset 0 0 calc(8px * var(--glow-multiplier)) rgba(0, 255, 102, 0.15);
+        }
+
+        /* Boutons Néon */
+        .btn-neon {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-neon:hover {
+            transform: translateY(-2px);
+        }
+        .btn-neon:active {
+            transform: translateY(1px);
+        }
+
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Animations */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.78; }
+        }
+        .animate-pulse-slow {
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+
+        /* Échiquier */
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            aspect-ratio: 1 / 1;
+            max-width: 440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .chess-cell {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.3rem, 4vw, 2.1rem);
+            cursor: pointer;
+            transition: background-color 0.15s;
+            position: relative;
+            user-select: none;
+        }
+        .chess-light { background-color: rgba(30, 35, 58, 0.9); }
+        .chess-dark { background-color: rgba(14, 17, 30, 0.95); }
+        .chess-selected {
+            background-color: rgba(255, 230, 0, 0.28) !important;
+            box-shadow: inset 0 0 10px var(--neon-yellow);
+        }
+        .chess-valid::after {
+            content: '';
+            width: 28%;
+            height: 28%;
+            border-radius: 50%;
+            background-color: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-green);
+            position: absolute;
+        }
+        .chess-capture {
+            background-color: rgba(255, 0, 60, 0.25) !important;
+            box-shadow: inset 0 0 10px var(--neon-red);
+        }
+
+        /* Grille Block Blast */
+        .bb-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            aspect-ratio: 1 / 1;
+            max-width: 360px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(10, 12, 22, 0.95);
+            padding: 8px;
+            border-radius: 12px;
+            touch-action: none;
+        }
+        .bb-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: transform 0.15s, background-color 0.15s, box-shadow 0.15s;
+            cursor: pointer;
+        }
+        .bb-cell.preview-valid {
+            background: rgba(0, 255, 102, 0.4) !important;
+            border-color: var(--neon-green) !important;
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.6);
+            transform: scale(0.94);
+        }
+        .bb-cell.preview-invalid {
+            background: rgba(255, 0, 60, 0.3) !important;
+            border-color: var(--neon-red) !important;
+        }
+        .bb-filled-blue { background: var(--neon-blue); box-shadow: 0 0 8px var(--neon-blue); border-color: #fff; }
+        .bb-filled-red { background: var(--neon-red); box-shadow: 0 0 8px var(--neon-red); border-color: #fff; }
+        .bb-filled-yellow { background: var(--neon-yellow); box-shadow: 0 0 8px var(--neon-yellow); border-color: #fff; }
+        .bb-filled-green { background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green); border-color: #fff; }
+
+        .bb-tray-slot {
+            touch-action: none;
+            user-select: none;
+            cursor: grab;
+        }
+        .bb-tray-slot:active {
+            cursor: grabbing;
+        }
+        .bb-dragging-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -85%) scale(1.15);
+            filter: drop-shadow(0 0 12px rgba(0, 255, 102, 0.8));
+        }
+
+        @keyframes flashClear {
+            0% { transform: scale(1.2); filter: brightness(2.5); background-color: #ffffff; }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+        .bb-clear-anim {
+            animation: flashClear 0.4s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Barre de Navigation Supérieure -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo -->
+            <button onclick="switchTab('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-900 neon-border-blue group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-gamepad neon-text-blue text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-orbitron font-black text-lg sm:text-xl tracking-wider bg-gradient-to-r from-[#00f3ff] via-[#ffe600] to-[#ff003c] bg-clip-text text-transparent">
+                        PLAYS OF TOMORROW
+                    </span>
+                    <span class="block text-[10px] uppercase tracking-widest text-slate-400" data-i18n="tagline">Arcade Néon Nouvelle Génération</span>
+                </div>
+            </button>
+
+            <!-- Onglets de Navigation -->
+            <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all neon-border-blue text-[#00f3ff] bg-[#00f3ff]/10">
+                    <i class="fa-solid fa-house"></i>
+                    <span data-i18n="nav_home">Accueil</span>
+                </button>
+                <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all text-slate-300 hover:text-[#ffe600] hover:bg-slate-800/60">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span data-i18n="nav_settings">Paramètres</span>
+                </button>
+                <button onclick="switchTab('games')" id="nav-games" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all text-slate-300 hover:text-[#00ff66] hover:bg-slate-800/60">
+                    <i class="fa-solid fa-dice"></i>
+                    <span data-i18n="nav_games">Jeux</span>
+                </button>
+                <button onclick="switchTab('reviews')" id="nav-reviews" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all text-slate-300 hover:text-[#ff003c] hover:bg-slate-800/60">
+                    <i class="fa-solid fa-star"></i>
+                    <span data-i18n="nav_reviews">Avis & Souhaits</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-10">
+
+        <!-- ========================================== -->
+        <!-- ONGLET 0 : ACCUEIL & PRÉSENTATION          -->
+        <!-- ========================================== -->
+        <section id="tab-home" class="tab-content space-y-10">
+            <!-- Bannière Hero -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-12 relative overflow-hidden border border-slate-800 shadow-2xl">
+                <!-- Halo décoratif -->
+                <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#00f3ff]/15 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#ff003c]/15 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-3xl space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 neon-border-yellow text-xs font-orbitron tracking-wider neon-text-yellow">
+                        <span class="w-2 h-2 rounded-full bg-[#ffe600] animate-ping"></span>
+                        <span data-i18n="hero_badge">EXPÉRIENCE ARCADE 2026</span>
+                    </div>
+
+                    <h1 class="font-orbitron font-black text-3xl sm:text-5xl md:text-6xl leading-tight">
+                        <span data-i18n="hero_title_1">Bienvenue sur</span><br>
+                        <span class="neon-text-blue">Plays</span>
+                        <span class="neon-text-yellow">of</span>
+                        <span class="neon-text-red">Tomor</span><span class="neon-text-green">row</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed" data-i18n="hero_desc">
+                        Plongez dans un univers rétro-futuriste baigné de néons bleus, rouges, jaunes et verts. Affrontez vos amis en local aux Échecs ou au Morpion, battez des records sur notre puzzle Block Blast, et façonnez l'avenir de la plateforme grâce à vos souhaits.
+                    </p>
+
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="switchTab('games')" class="btn-neon px-6 py-3.5 rounded-2xl bg-[#00ff66]/15 neon-border-green font-orbitron font-bold text-sm sm:text-base neon-text-green flex items-center gap-2.5">
+                            <i class="fa-solid fa-play"></i>
+                            <span data-i18n="hero_cta_play">Lancer les Jeux</span>
+                        </button>
+                        <button onclick="switchTab('settings')" class="btn-neon px-6 py-3.5 rounded-2xl bg-[#00f3ff]/10 neon-border-blue font-orbitron font-bold text-sm sm:text-base neon-text-blue flex items-center gap-2.5">
+                            <i class="fa-solid fa-language"></i>
+                            <span data-i18n="hero_cta_lang">Langue & Réglages</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cartes de Présentation des 4 Piliers (Bleu, Rouge, Jaune, Vert) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Carte Bleue -->
+                <div onclick="switchTab('games'); selectGame('tictactoe')" class="cursor-pointer glass-panel rounded-2xl p-6 neon-border-blue hover:scale-[1.02] transition-transform space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-[#00f3ff]/15 flex items-center justify-center text-2xl neon-text-blue">
+                        <i class="fa-solid fa-xmark"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg neon-text-blue" data-i18n="card_ttt_title">Morpion Néon</h3>
+                    <p class="text-slate-400 text-sm" data-i18n="card_ttt_desc">Duels rapides 1v1 en local ou contre l'IA avec effets lumineux instantanés.</p>
+                </div>
+
+                <!-- Carte Rouge -->
+                <div onclick="switchTab('games'); selectGame('chess')" class="cursor-pointer glass-panel rounded-2xl p-6 neon-border-red hover:scale-[1.02] transition-transform space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-[#ff003c]/15 flex items-center justify-center text-2xl neon-text-red">
+                        <i class="fa-solid fa-chess-knight"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg neon-text-red" data-i18n="card_chess_title">Échecs 2 Joueurs</h3>
+                    <p class="text-slate-400 text-sm" data-i18n="card_chess_desc">Personnalisez les noms des 2 joueurs locaux et affrontez-vous sur un échiquier cybernétique.</p>
+                </div>
+
+                <!-- Carte Jaune -->
+                <div onclick="switchTab('games'); selectGame('blockblast')" class="cursor-pointer glass-panel rounded-2xl p-6 neon-border-yellow hover:scale-[1.02] transition-transform space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-[#ffe600]/15 flex items-center justify-center text-2xl neon-text-yellow">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg neon-text-yellow" data-i18n="card_bb_title">Neon Block Blast</h3>
+                    <p class="text-slate-400 text-sm" data-i18n="card_bb_desc">Alignez les blocs luminescents sur la grille 8x8 pour déclencher des combos explosifs.</p>
+                </div>
+
+                <!-- Carte Verte -->
+                <div onclick="switchTab('reviews')" class="cursor-pointer glass-panel rounded-2xl p-6 neon-border-green hover:scale-[1.02] transition-transform space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-[#00ff66]/15 flex items-center justify-center text-2xl neon-text-green">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-lg neon-text-green" data-i18n="card_wish_title">Avis & Souhaits</h3>
+                    <p class="text-slate-400 text-sm" data-i18n="card_wish_desc">Découvrez les retours de la communauté et proposez les prochains jeux à ajouter.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- ONGLET 1 : PARAMÈTRES (LANGUE FR / EN)     -->
+        <!-- ========================================== -->
+        <section id="tab-settings" class="tab-content hidden space-y-8">
+            <div class="max-w-2xl mx-auto glass-panel rounded-3xl p-6 sm:p-8 neon-border-yellow space-y-8">
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+                    <i class="fa-solid fa-sliders text-2xl neon-text-yellow"></i>
+                    <div>
+                        <h2 class="font-orbitron font-bold text-2xl neon-text-yellow" data-i18n="settings_title">Paramètres du Système</h2>
+                        <p class="text-slate-400 text-sm" data-i18n="settings_subtitle">Configurez la langue et l'ambiance de Plays of Tomorrow</p>
+                    </div>
+                </div>
+
+                <!-- Sélection de la Langue -->
+                <div class="space-y-4">
+                    <label class="block font-orbitron font-semibold text-base text-slate-200" data-i18n="settings_lang_label">
+                        Langue de l'interface / Interface Language
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button onclick="setLanguage('fr')" id="lang-btn-fr" class="p-4 rounded-2xl border-2 border-[#00f3ff] bg-[#00f3ff]/15 flex items-center justify-between transition-all">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🇫🇷</span>
+                                <div class="text-left">
+                                    <div class="font-bold text-white">Français</div>
+                                    <div class="text-xs text-[#00f3ff]">Langue par défaut</div>
+                                </div>
+                            </div>
+                            <i id="check-fr" class="fa-solid fa-circle-check text-xl neon-text-blue"></i>
+                        </button>
+
+                        <button onclick="setLanguage('en')" id="lang-btn-en" class="p-4 rounded-2xl border border-slate-700 bg-slate-900/60 hover:border-[#ff003c] flex items-center justify-between transition-all">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🇬🇧</span>
+                                <div class="text-left">
+                                    <div class="font-bold text-white">English</div>
+                                    <div class="text-xs text-slate-400">International</div>
+                                </div>
+                            </div>
+                            <i id="check-en" class="fa-solid fa-circle-check text-xl neon-text-red hidden"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Options complémentaires Néon & Audio -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm text-white" data-i18n="settings_sound_title">Effets Sonores Arcade</div>
+                            <div class="text-xs text-slate-400" data-i18n="settings_sound_desc">Synthétiseur rétro au clic</div>
+                        </div>
+                        <button onclick="toggleSound()" id="toggle-sound-btn" class="px-4 py-2 rounded-xl font-orbitron text-xs font-bold neon-border-green neon-text-green bg-[#00ff66]/10">
+                            ON
+                        </button>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm text-white" data-i18n="settings_glow_title">Intensité Néon</div>
+                            <div class="text-xs text-slate-400" data-i18n="settings_glow_desc">Halo lumineux maximal</div>
+                        </div>
+                        <button onclick="toggleGlow()" id="toggle-glow-btn" class="px-4 py-2 rounded-xl font-orbitron text-xs font-bold neon-border-blue neon-text-blue bg-[#00f3ff]/10">
+                            ULTRA
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- ONGLET 2 : ESPACE JEUX (3 JEUX COMPLETS)   -->
+        <!-- ========================================== -->
+        <section id="tab-games" class="tab-content hidden space-y-6">
+            <!-- Sélecteur de Jeu -->
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="selectGame('tictactoe')" id="game-tab-tictactoe" class="px-5 py-3 rounded-2xl font-orbitron font-bold text-xs sm:text-sm flex items-center gap-2 transition-all neon-border-blue bg-[#00f3ff]/15 neon-text-blue">
+                    <i class="fa-solid fa-border-all"></i>
+                    <span data-i18n="game_ttt_name">Tic Tac Toe (Morpion)</span>
+                </button>
+                <button onclick="selectGame('chess')" id="game-tab-chess" class="px-5 py-3 rounded-2xl font-orbitron font-bold text-xs sm:text-sm flex items-center gap-2 transition-all bg-slate-900/80 border border-slate-700 text-slate-300 hover:border-[#ff003c]">
+                    <i class="fa-solid fa-chess"></i>
+                    <span data-i18n="game_chess_name">Échecs (2 Joueurs)</span>
+                </button>
+                <button onclick="selectGame('blockblast')" id="game-tab-blockblast" class="px-5 py-3 rounded-2xl font-orbitron font-bold text-xs sm:text-sm flex items-center gap-2 transition-all bg-slate-900/80 border border-slate-700 text-slate-300 hover:border-[#ffe600]">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span data-i18n="game_bb_name">Block Blast Néon</span>
+                </button>
+                <button onclick="selectGame('stickman')" id="game-tab-stickman" class="px-5 py-3 rounded-2xl font-orbitron font-bold text-xs sm:text-sm flex items-center gap-2 transition-all bg-slate-900/80 border border-slate-700 text-slate-300 hover:border-[#00ff66]">
+                    <i class="fa-solid fa-person-running"></i>
+                    <span data-i18n="game_stickman_name">Neon Stickman Hook</span>
+                </button>
+                <button onclick="selectGame('dino')" id="game-tab-dino" class="px-5 py-3 rounded-2xl font-orbitron font-bold text-xs sm:text-sm flex items-center gap-2 transition-all bg-slate-900/80 border border-slate-700 text-slate-300 hover:border-[#00f3ff]">
+                    <i class="fa-solid fa-dragon"></i>
+                    <span data-i18n="game_dino_name">Neon Dino Run</span>
+                </button>
+            </div>
+
+            <!-- 1. JEU TIC TAC TOE (MORPION) -->
+            <div id="game-container-tictactoe" class="glass-panel rounded-3xl p-6 sm:p-8 neon-border-blue max-w-xl mx-auto space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-orbitron font-bold text-xl sm:text-2xl neon-text-blue" data-i18n="ttt_header">Morpion Néon</h2>
+                    <div class="flex items-center gap-2">
+                        <button onclick="setTTTMode('pvp')" id="ttt-mode-pvp" class="px-3 py-1.5 rounded-lg text-xs font-bold neon-border-blue bg-[#00f3ff]/20 neon-text-blue" data-i18n="ttt_2p">2 Joueurs</button>
+                        <button onclick="setTTTMode('ai')" id="ttt-mode-ai" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 text-slate-400" data-i18n="ttt_ai">vs IA</button>
+                    </div>
+                </div>
+
+                <!-- Tableau des scores Morpion -->
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="p-3 rounded-xl bg-slate-900/90 neon-border-blue">
+                        <div class="text-xs text-slate-400" data-i18n="ttt_player_x">Joueur X</div>
+                        <div id="ttt-score-x" class="font-orbitron font-black text-xl neon-text-blue">0</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700">
+                        <div class="text-xs text-slate-400" data-i18n="ttt_draws">Nuls</div>
+                        <div id="ttt-score-draw" class="font-orbitron font-black text-xl text-slate-300">0</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/90 neon-border-red">
+                        <div class="text-xs text-slate-400" id="ttt-label-o" data-i18n="ttt_player_o">Joueur O</div>
+                        <div id="ttt-score-o" class="font-orbitron font-black text-xl neon-text-red">0</div>
+                    </div>
+                </div>
+
+                <!-- Statut du tour -->
+                <div id="ttt-status" class="text-center font-orbitron font-bold text-base neon-text-yellow">
+                    Tour du Joueur X
+                </div>
+
+                <!-- Grille 3x3 -->
+                <div id="ttt-board" class="grid grid-cols-3 gap-3 max-w-[300px] mx-auto">
+                    <!-- Généré par JS -->
+                </div>
+
+                <div class="text-center">
+                    <button onclick="resetTTT()" class="btn-neon px-5 py-2.5 rounded-xl neon-border-green bg-[#00ff66]/10 neon-text-green font-orbitron text-xs font-bold">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i>
+                        <span data-i18n="btn_restart">Nouvelle Manche</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. JEU D'ÉCHECS LOCAL (AVEC NOMS DES 2 JOUEURS) -->
+            <div id="game-container-chess" class="hidden glass-panel rounded-3xl p-6 sm:p-8 neon-border-red max-w-3xl mx-auto space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="font-orbitron font-bold text-xl sm:text-2xl neon-text-red" data-i18n="chess_header">Échecs — Duel Local</h2>
+                        <p class="text-xs text-slate-400" data-i18n="chess_sub">Configurez les noms des deux joueurs et lancez la partie</p>
+                    </div>
+                    <button onclick="resetChessGame()" class="btn-neon px-4 py-2 rounded-xl neon-border-yellow bg-[#ffe600]/10 neon-text-yellow font-orbitron text-xs font-bold">
+                        <i class="fa-solid fa-rotate-right mr-1"></i>
+                        <span data-i18n="btn_reset_board">Réinitialiser</span>
+                    </button>
+                </div>
+
+                <!-- Configuration des 2 joueurs locaux -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-900/70 p-4 rounded-2xl border border-slate-800">
+                    <div>
+                        <label class="block text-xs font-orbitron neon-text-blue mb-1.5" data-i18n="chess_p1_label">
+                            Joueur 1 (Blancs / Néon Bleu)
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" id="chess-p1-input" maxlength="18" placeholder="Joueur 1" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-[#00f3ff]/50 text-white text-sm focus:outline-none focus:border-[#00f3ff]">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-orbitron neon-text-red mb-1.5" data-i18n="chess_p2_label">
+                            Joueur 2 (Noirs / Néon Rouge)
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" id="chess-p2-input" maxlength="18" placeholder="Joueur 2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-[#ff003c]/50 text-white text-sm focus:outline-none focus:border-[#ff003c]">
+                            <button onclick="applyChessNames()" class="px-3.5 py-2 rounded-xl neon-border-green bg-[#00ff66]/15 neon-text-green text-xs font-bold whitespace-nowrap" data-i18n="btn_apply">
+                                Valider
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bandeau de statut & Pièces capturées -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-800">
+                    <div id="chess-turn-banner" class="font-orbitron font-bold text-sm sm:text-base neon-text-blue">
+                        Tour : Joueur 1 (Blancs)
+                    </div>
+                    <div id="chess-status-msg" class="text-xs font-semibold neon-text-yellow"></div>
+                </div>
+
+                <!-- Échiquier -->
+                <div class="p-2 rounded-2xl neon-border-blue bg-slate-950/90 max-w-[460px] mx-auto">
+                    <div id="chess-board" class="chess-board rounded-xl overflow-hidden"></div>
+                </div>
+
+                <!-- Pièces capturées -->
+                <div class="grid grid-cols-2 gap-4 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+                        <span class="text-slate-400 block mb-1" id="cap-by-p1-label">Capturées par Joueur 1 :</span>
+                        <div id="chess-cap-white" class="text-lg neon-text-red min-h-[26px]"></div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+                        <span class="text-slate-400 block mb-1" id="cap-by-p2-label">Capturées par Joueur 2 :</span>
+                        <div id="chess-cap-black" class="text-lg neon-text-blue min-h-[26px]"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. JEU TYPE BLOCK BLAST NÉON -->
+            <div id="game-container-blockblast" class="hidden glass-panel rounded-3xl p-6 sm:p-8 neon-border-yellow max-w-2xl mx-auto space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-orbitron font-bold text-xl sm:text-2xl neon-text-yellow" data-i18n="bb_header">Neon Block Blast</h2>
+                        <p class="text-xs text-slate-400" data-i18n="bb_instructions">Sélectionnez ou glissez un bloc ci-dessous vers la grille 8x8</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <div class="text-[11px] uppercase text-slate-400" data-i18n="bb_score">Score</div>
+                            <div id="bb-score" class="font-orbitron font-black text-xl neon-text-green">0</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[11px] uppercase text-slate-400" data-i18n="bb_best">Record</div>
+                            <div id="bb-best" class="font-orbitron font-black text-xl neon-text-blue">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grille 8x8 -->
+                <div class="relative">
+                    <div id="bb-grid" class="bb-grid neon-border-yellow"></div>
+                    <!-- Overlay Game Over -->
+                    <div id="bb-gameover" class="hidden absolute inset-0 rounded-2xl bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-4">
+                        <div class="font-orbitron font-black text-2xl sm:text-3xl neon-text-red" data-i18n="bb_gameover">PLUS DE PLACE !</div>
+                        <p class="text-slate-300 text-sm"><span data-i18n="bb_final_score">Score final :</span> <span id="bb-final-val" class="font-orbitron font-bold neon-text-yellow">0</span></p>
+                        <button onclick="initBlockBlast()" class="btn-neon px-6 py-3 rounded-xl neon-border-green bg-[#00ff66]/20 neon-text-green font-orbitron font-bold text-sm">
+                            <i class="fa-solid fa-rotate-right mr-2"></i><span data-i18n="btn_play_again">Rejouer</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dock des 3 pièces disponibles -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs px-1">
+                        <span id="bb-selected-hint" class="neon-text-green font-semibold" data-i18n="bb_hint_select">Cliquez ou glissez un bloc en bas</span>
+                        <span id="bb-combo-msg"></span>
+                    </div>
+                    <div id="bb-dock" class="grid grid-cols-3 gap-3 items-center justify-items-center bg-slate-900/80 p-4 rounded-2xl border border-slate-800 min-h-[120px]">
+                        <!-- 3 pièces générées par JS -->
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="initBlockBlast()" class="text-xs text-slate-400 hover:text-[#ffe600] underline" data-i18n="btn_restart_bb">Recommencer la partie</button>
+                </div>
+            </div>
+
+            <!-- 4. JEU ORIGINAL : NEON STICKMAN HOOK (10 NIVEAUX) -->
+            <div id="game-container-stickman" class="hidden glass-panel rounded-3xl p-6 sm:p-8 neon-border-green max-w-4xl mx-auto space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="font-orbitron font-bold text-xl sm:text-2xl neon-text-green flex items-center gap-2.5">
+                            <i class="fa-solid fa-person-running"></i>
+                            <span data-i18n="stickman_header">Neon Stickman Hook (10 Niveaux)</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1" data-i18n="stickman_desc">Maintenez le clic, l'écran tactile ou Espace pour lancer le grappin et vous balancer jusqu'au portail !</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-orbitron text-slate-400" data-i18n="stickman_level_lbl">Niveau :</span>
+                        <select id="stickman-level-select" onchange="loadStickmanLevel(parseInt(this.value))" class="px-3 py-2 rounded-xl bg-slate-950 border border-[#00ff66]/60 text-[#00ff66] font-orbitron text-xs font-bold focus:outline-none">
+                            <!-- Options 1 à 10 générées en JS -->
+                        </select>
+                        <button onclick="loadStickmanLevel(stickmanCurrentLevel)" class="btn-neon px-3.5 py-2 rounded-xl neon-border-yellow bg-[#ffe600]/15 neon-text-yellow font-orbitron text-xs font-bold">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barre d'infos & Bouton Grappin tactile -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div id="stickman-status-text" class="font-orbitron font-bold neon-text-blue">Niveau 1 / 10 — Prêt</div>
+                    <div class="flex items-center gap-3 text-slate-400">
+                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#00f3ff] mr-1"></span><span data-i18n="stickman_leg_hook">Ancrage</span></span>
+                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#ffe600] mr-1"></span><span data-i18n="stickman_leg_pad">Bumper</span></span>
+                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#ff003c] mr-1"></span><span data-i18n="stickman_leg_laser">Danger</span></span>
+                    </div>
+                </div>
+
+                <!-- Canvas Stickman Hook -->
+                <div class="relative w-full h-[340px] sm:h-[420px] rounded-2xl overflow-hidden neon-border-green bg-[#05060c]">
+                    <canvas id="stickman-canvas" class="block w-full h-full cursor-pointer touch-none"></canvas>
+                </div>
+
+                <!-- Bouton d'action large pour mobile / souris -->
+                <div class="flex justify-center">
+                    <button id="stickman-hold-btn" class="btn-neon select-none touch-none px-8 py-3.5 rounded-2xl neon-border-green bg-[#00ff66]/15 neon-text-green font-orbitron font-bold text-sm tracking-wider">
+                        <i class="fa-solid fa-link mr-2"></i><span data-i18n="stickman_hold_btn">MAINTENIR POUR GRAPPIN (ESPACE / CLIC)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. JEU ORIGINAL : NEON DINO RUN -->
+            <div id="game-container-dino" class="hidden glass-panel rounded-3xl p-6 sm:p-8 neon-border-blue max-w-4xl mx-auto space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="font-orbitron font-bold text-xl sm:text-2xl neon-text-blue flex items-center gap-2.5">
+                            <i class="fa-solid fa-dragon"></i>
+                            <span data-i18n="dino_header">Neon Dino Run</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1" data-i18n="dino_desc">Sautez par-dessus les cactus néon et baissez-vous sous les ptérodactyles cybernétiques !</p>
+                    </div>
+                    <div class="flex items-center gap-5">
+                        <div class="text-right">
+                            <div class="text-[10px] uppercase text-slate-400" data-i18n="dino_score">Distance</div>
+                            <div id="dino-score" class="font-orbitron font-black text-xl neon-text-green">00000</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] uppercase text-slate-400" data-i18n="dino_best">Record</div>
+                            <div id="dino-best" class="font-orbitron font-black text-xl neon-text-yellow">00000</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canvas Neon Dino -->
+                <div class="relative w-full h-[280px] sm:h-[340px] rounded-2xl overflow-hidden neon-border-blue bg-[#05060c]">
+                    <canvas id="dino-canvas" class="block w-full h-full cursor-pointer touch-none"></canvas>
+                </div>
+
+                <!-- Contrôles Tactiles & Clavier -->
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <button id="dino-jump-btn" class="btn-neon select-none touch-none px-7 py-3.5 rounded-2xl neon-border-blue bg-[#00f3ff]/15 neon-text-blue font-orbitron font-bold text-xs sm:text-sm">
+                        <i class="fa-solid fa-arrow-up mr-2"></i><span data-i18n="dino_btn_jump">SAUTER (ESPACE / ↑)</span>
+                    </button>
+                    <button id="dino-duck-btn" class="btn-neon select-none touch-none px-7 py-3.5 rounded-2xl neon-border-red bg-[#ff003c]/15 neon-text-red font-orbitron font-bold text-xs sm:text-sm">
+                        <i class="fa-solid fa-arrow-down mr-2"></i><span data-i18n="dino_btn_duck">SE BAISSER (↓)</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- ONGLET 3 : AVIS & SOUHAITS UTILISATEURS    -->
+        <!-- ========================================== -->
+        <section id="tab-reviews" class="tab-content hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Formulaire d'ajout d'avis et souhait -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 neon-border-red space-y-5 h-fit">
+                    <div>
+                        <h2 class="font-orbitron font-bold text-xl neon-text-red" data-i18n="rev_form_title">Partagez votre Avis & Souhait</h2>
+                        <p class="text-xs text-slate-400 mt-1" data-i18n="rev_form_desc">Notez votre expérience sur Plays of Tomorrow et indiquez le jeu ou la fonctionnalité que vous souhaitez voir prochainement !</p>
+                    </div>
+
+                    <form onsubmit="submitReview(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-orbitron text-slate-300 mb-1.5" data-i18n="rev_name_label">Votre Pseudo</label>
+                            <input type="text" id="rev-author" required maxlength="24" placeholder="Ex: CyberPlayer" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-[#00f3ff]">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-orbitron text-slate-300 mb-1.5" data-i18n="rev_rating_label">Note globale</label>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="setRating(1)" class="star-btn text-xl text-[#ffe600]"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setRating(2)" class="star-btn text-xl text-[#ffe600]"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setRating(3)" class="star-btn text-xl text-[#ffe600]"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setRating(4)" class="star-btn text-xl text-[#ffe600]"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setRating(5)" class="star-btn text-xl text-[#ffe600]"><i class="fa-solid fa-star"></i></button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-orbitron text-slate-300 mb-1.5" data-i18n="rev_comment_label">Votre Avis sur le site</label>
+                            <textarea id="rev-comment" required rows="3" maxlength="220" placeholder="..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-[#00ff66]"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-orbitron neon-text-yellow mb-1.5" data-i18n="rev_wish_label">Votre Souhait pour le futur</label>
+                            <input type="text" id="rev-wish" required maxlength="140" placeholder="Ex: Ajouter un jeu de Snake néon..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-[#ffe600]/50 text-white text-sm focus:outline-none focus:border-[#ffe600]">
+                        </div>
+
+                        <button type="submit" class="w-full btn-neon py-3 rounded-xl neon-border-green bg-[#00ff66]/15 neon-text-green font-orbitron font-bold text-xs sm:text-sm">
+                            <i class="fa-solid fa-paper-plane mr-2"></i><span data-i18n="rev_submit">Publier mon Avis & Souhait</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Liste des avis & souhaits -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-orbitron font-bold text-lg neon-text-blue" data-i18n="rev_list_title">Avis & Souhaits de la Communauté</h3>
+                        <span id="rev-count-badge" class="px-3 py-1 rounded-full text-xs font-orbitron neon-border-yellow neon-text-yellow bg-[#ffe600]/10">3 avis</span>
+                    </div>
+                    <div id="reviews-list" class="space-y-4">
+                        <!-- Avis rendus par JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+        <span class="font-orbitron text-slate-400">PLAYS OF TOMORROW</span> — 
+        <span data-i18n="footer_text">Propulsé par l'énergie Néon Bleu, Rouge, Jaune & Vert</span>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- SCRIPT LOGIQUE COMPLET                     -->
+    <!-- ========================================== -->
+    <script>
+        // ==========================================
+        // 1. DICTIONNAIRE DE TRADUCTION (FR / EN)
+        // ==========================================
+        let currentLang = 'fr';
+        let soundEnabled = true;
+        let highGlow = true;
+
+        const i18n = {
+            fr: {
+                tagline: "Arcade Néon Nouvelle Génération",
+                nav_home: "Accueil",
+                nav_settings: "Paramètres",
+                nav_games: "Jeux",
+                nav_reviews: "Avis & Souhaits",
+                hero_badge: "EXPÉRIENCE ARCADE 2026",
+                hero_title_1: "Bienvenue sur",
+                hero_desc: "Plongez dans un univers rétro-futuriste baigné de néons bleus, rouges, jaunes et verts. Affrontez vos amis en local aux Échecs ou au Morpion, battez des records sur notre puzzle Block Blast, et façonnez l'avenir de la plateforme grâce à vos souhaits.",
+                hero_cta_play: "Lancer les Jeux",
+                hero_cta_lang: "Langue & Réglages",
+                card_ttt_title: "Morpion Néon",
+                card_ttt_desc: "Duels rapides 1v1 en local ou contre l'IA avec effets lumineux instantanés.",
+                card_chess_title: "Échecs 2 Joueurs",
+                card_chess_desc: "Personnalisez les noms des 2 joueurs locaux et affrontez-vous sur un échiquier cybernétique.",
+                card_bb_title: "Neon Block Blast",
+                card_bb_desc: "Alignez les blocs luminescents sur la grille 8x8 pour déclencher des combos explosifs.",
+                card_wish_title: "Avis & Souhaits",
+                card_wish_desc: "Découvrez les retours de la communauté et proposez les prochains jeux à ajouter.",
+                settings_title: "Paramètres du Système",
+                settings_subtitle: "Configurez la langue et l'ambiance de Plays of Tomorrow",
+                settings_lang_label: "Langue de l'interface / Interface Language",
+                settings_sound_title: "Effets Sonores Arcade",
+                settings_sound_desc: "Synthétiseur rétro au clic",
+                settings_glow_title: "Intensité Néon",
+                settings_glow_desc: "Halo lumineux maximal",
+                game_ttt_name: "Tic Tac Toe (Morpion)",
+                game_chess_name: "Échecs (2 Joueurs)",
+                game_bb_name: "Block Blast Néon",
+                game_stickman_name: "Neon Stickman Hook",
+                game_dino_name: "Neon Dino Run",
+                stickman_header: "Neon Stickman Hook (10 Niveaux)",
+                stickman_desc: "Maintenez le clic, l'écran tactile ou Espace pour lancer le grappin et vous balancer jusqu'au portail !",
+                stickman_level_lbl: "Niveau :",
+                stickman_leg_hook: "Ancrage",
+                stickman_leg_pad: "Bumper",
+                stickman_leg_laser: "Danger",
+                stickman_hold_btn: "MAINTENIR POUR GRAPPIN (ESPACE / CLIC)",
+                dino_header: "Neon Dino Run",
+                dino_desc: "Sautez par-dessus les cactus néon et baissez-vous sous les ptérodactyles cybernétiques !",
+                dino_score: "Distance",
+                dino_best: "Record",
+                dino_btn_jump: "SAUTER (ESPACE / ↑)",
+                dino_btn_duck: "SE BAISSER (↓)",
+                ttt_header: "Morpion Néon",
+                ttt_2p: "2 Joueurs",
+                ttt_ai: "vs IA",
+                ttt_player_x: "Joueur X",
+                ttt_player_o: "Joueur O",
+                ttt_ai_name: "IA Néon O",
+                ttt_draws: "Nuls",
+                ttt_turn_x: "Tour du Joueur X",
+                ttt_turn_o: "Tour du Joueur O",
+                ttt_turn_ai: "Réflexion de l'IA...",
+                ttt_win_x: "Victoire du Joueur X !",
+                ttt_win_o: "Victoire du Joueur O !",
+                ttt_win_ai: "L'IA Néon a gagné !",
+                ttt_draw: "Match Nul !",
+                btn_restart: "Nouvelle Manche",
+                chess_header: "Échecs — Duel Local",
+                chess_sub: "Configurez les noms des deux joueurs et lancez la partie",
+                btn_reset_board: "Réinitialiser",
+                chess_p1_label: "Joueur 1 (Blancs / Néon Bleu)",
+                chess_p2_label: "Joueur 2 (Noirs / Néon Rouge)",
+                btn_apply: "Valider",
+                chess_turn: "Tour :",
+                chess_white: "Blancs",
+                chess_black: "Noirs",
+                chess_captured_by: "Capturées par",
+                chess_king_captured: "Roi capturé ! Victoire de",
+                bb_header: "Neon Block Blast",
+                bb_instructions: "Sélectionnez ou glissez un bloc ci-dessous vers la grille 8x8",
+                bb_hint_select: "Bloc sélectionné : cliquez sur la grille ou glissez-le",
+                bb_score: "Score",
+                bb_best: "Record",
+                bb_gameover: "PLUS DE PLACE !",
+                bb_final_score: "Score final :",
+                btn_play_again: "Rejouer",
+                btn_restart_bb: "Recommencer la partie",
+                bb_combo: "COMBO NÉON ! Lignes :",
+                rev_form_title: "Partagez votre Avis & Souhait",
+                rev_form_desc: "Notez votre expérience sur Plays of Tomorrow et indiquez le jeu ou la fonctionnalité que vous souhaitez voir prochainement !",
+                rev_name_label: "Votre Pseudo",
+                rev_rating_label: "Note globale",
+                rev_comment_label: "Votre Avis sur le site",
+                rev_wish_label: "Votre Souhait pour le futur",
+                rev_submit: "Publier mon Avis & Souhait",
+                rev_list_title: "Avis & Souhaits de la Communauté",
+                rev_wish_badge: "Souhait :",
+                rev_count_unit: "avis",
+                footer_text: "Propulsé par l'énergie Néon Bleu, Rouge, Jaune & Vert"
+            },
+            en: {
+                tagline: "Next-Gen Neon Arcade",
+                nav_home: "Home",
+                nav_settings: "Settings",
+                nav_games: "Games",
+                nav_reviews: "Reviews & Wishes",
+                hero_badge: "2026 ARCADE EXPERIENCE",
+                hero_title_1: "Welcome to",
+                hero_desc: "Dive into a retro-futuristic world bathed in blue, red, yellow, and green neon lights. Challenge friends locally in Chess or Tic Tac Toe, smash high scores in our Block Blast puzzle, and shape the future with your wishes.",
+                hero_cta_play: "Play Games",
+                hero_cta_lang: "Language & Settings",
+                card_ttt_title: "Neon Tic Tac Toe",
+                card_ttt_desc: "Fast 1v1 local duels or vs AI with instant glowing visual effects.",
+                card_chess_title: "2-Player Chess",
+                card_chess_desc: "Customize both local players' names and battle on a cybernetic chessboard.",
+                card_bb_title: "Neon Block Blast",
+                card_bb_desc: "Align glowing blocks on the 8x8 grid to trigger explosive line combos.",
+                card_wish_title: "Reviews & Wishes",
+                card_wish_desc: "Read community feedback and wish for the next games to be added.",
+                settings_title: "System Settings",
+                settings_subtitle: "Configure language and atmosphere for Plays of Tomorrow",
+                settings_lang_label: "Interface Language / Langue de l'interface",
+                settings_sound_title: "Arcade Sound Effects",
+                settings_sound_desc: "Retro synth audio feedback",
+                settings_glow_title: "Neon Intensity",
+                settings_glow_desc: "Maximum luminous glow",
+                game_ttt_name: "Tic Tac Toe",
+                game_chess_name: "Chess (2 Players)",
+                game_bb_name: "Neon Block Blast",
+                game_stickman_name: "Neon Stickman Hook",
+                game_dino_name: "Neon Dino Run",
+                stickman_header: "Neon Stickman Hook (10 Levels)",
+                stickman_desc: "Hold click, touch screen, or Spacebar to grapple and swing all the way to the portal!",
+                stickman_level_lbl: "Level:",
+                stickman_leg_hook: "Anchor",
+                stickman_leg_pad: "Bumper",
+                stickman_leg_laser: "Hazard",
+                stickman_hold_btn: "HOLD TO GRAPPLE (SPACE / CLICK)",
+                dino_header: "Neon Dino Run",
+                dino_desc: "Jump over neon cacti and duck underneath cybernetic pterodactyls!",
+                dino_score: "Distance",
+                dino_best: "Best",
+                dino_btn_jump: "JUMP (SPACE / ↑)",
+                dino_btn_duck: "DUCK (↓)",
+                ttt_header: "Neon Tic Tac Toe",
+                ttt_2p: "2 Players",
+                ttt_ai: "vs AI",
+                ttt_player_x: "Player X",
+                ttt_player_o: "Player O",
+                ttt_ai_name: "Neon AI O",
+                ttt_draws: "Draws",
+                ttt_turn_x: "Player X's Turn",
+                ttt_turn_o: "Player O's Turn",
+                ttt_turn_ai: "AI is thinking...",
+                ttt_win_x: "Player X Wins!",
+                ttt_win_o: "Player O Wins!",
+                ttt_win_ai: "Neon AI Wins!",
+                ttt_draw: "It's a Draw!",
+                btn_restart: "New Round",
+                chess_header: "Chess — Local Duel",
+                chess_sub: "Set custom names for both players and start playing",
+                btn_reset_board: "Reset Board",
+                chess_p1_label: "Player 1 (White / Neon Blue)",
+                chess_p2_label: "Player 2 (Black / Neon Red)",
+                btn_apply: "Apply",
+                chess_turn: "Turn:",
+                chess_white: "White",
+                chess_black: "Black",
+                chess_captured_by: "Captured by",
+                chess_king_captured: "King captured! Victory for",
+                bb_header: "Neon Block Blast",
+                bb_instructions: "Select or drag a block below onto the 8x8 grid",
+                bb_hint_select: "Block selected: click the grid or drag & drop",
+                bb_score: "Score",
+                bb_best: "Best",
+                bb_gameover: "NO MOVES LEFT!",
+                bb_final_score: "Final Score:",
+                btn_play_again: "Play Again",
+                btn_restart_bb: "Restart Game",
+                bb_combo: "NEON COMBO! Lines:",
+                rev_form_title: "Share your Review & Wish",
+                rev_form_desc: "Rate your experience on Plays of Tomorrow and tell us what game or feature you wish to see next!",
+                rev_name_label: "Your Nickname",
+                rev_rating_label: "Overall Rating",
+                rev_comment_label: "Your Review",
+                rev_wish_label: "Your Wish for the future",
+                rev_submit: "Post Review & Wish",
+                rev_list_title: "Community Reviews & Wishes",
+                rev_wish_badge: "Wish:",
+                rev_count_unit: "reviews",
+                footer_text: "Powered by Blue, Red, Yellow & Green Neon Energy"
+            }
+        };
+
+        // Synthétiseur Tone.js léger
+        function playTone(freq = 520, duration = "16n") {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth({
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.005, decay: 0.08, sustain: 0.01, release: 0.1 }
+                }).toDestination();
+                synth.volume.value = -14;
+                synth.triggerAttackRelease(freq, duration);
+            } catch (e) {}
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            playTone(lang === 'fr' ? 587 : 659);
+            document.documentElement.lang = lang;
+
+            // Mise à jour visuelle des boutons de langue
+            const btnFr = document.getElementById('lang-btn-fr');
+            const btnEn = document.getElementById('lang-btn-en');
+            const chkFr = document.getElementById('check-fr');
+            const chkEn = document.getElementById('check-en');
+
+            if (lang === 'fr') {
+                btnFr.className = "p-4 rounded-2xl border-2 border-[#00f3ff] bg-[#00f3ff]/15 flex items-center justify-between transition-all";
+                btnEn.className = "p-4 rounded-2xl border border-slate-700 bg-slate-900/60 hover:border-[#ff003c] flex items-center justify-between transition-all";
+                chkFr.classList.remove('hidden');
+                chkEn.classList.add('hidden');
+            } else {
+                btnEn.className = "p-4 rounded-2xl border-2 border-[#ff003c] bg-[#ff003c]/15 flex items-center justify-between transition-all";
+                btnFr.className = "p-4 rounded-2xl border border-slate-700 bg-slate-900/60 hover:border-[#00f3ff] flex items-center justify-between transition-all";
+                chkEn.classList.remove('hidden');
+                chkFr.classList.add('hidden');
+            }
+
+            // Traduction de tous les éléments data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang][key]) {
+                    el.textContent = i18n[lang][key];
+                }
+            });
+
+            // Rafraîchir les textes dynamiques des jeux et avis
+            updateTTTUI();
+            updateChessUI();
+            renderReviews();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('toggle-sound-btn');
+            btn.textContent = soundEnabled ? 'ON' : 'OFF';
+            btn.className = soundEnabled
+                ? "px-4 py-2 rounded-xl font-orbitron text-xs font-bold neon-border-green neon-text-green bg-[#00ff66]/10"
+                : "px-4 py-2 rounded-xl font-orbitron text-xs font-bold border border-slate-700 text-slate-400";
+            if (soundEnabled) playTone(700);
+        }
+
+        function toggleGlow() {
+            highGlow = !highGlow;
+            document.documentElement.style.setProperty('--glow-multiplier', highGlow ? '1' : '0.45');
+            const btn = document.getElementById('toggle-glow-btn');
+            btn.textContent = highGlow ? 'ULTRA' : 'SOFT';
+            playTone(500);
+        }
+
+        // ==========================================
+        // 2. NAVIGATION ENTRE ONGLETS
+        // ==========================================
+        function switchTab(tabName) {
+            playTone(480);
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            const styles = {
+                home: "neon-border-blue text-[#00f3ff] bg-[#00f3ff]/10",
+                settings: "neon-border-yellow text-[#ffe600] bg-[#ffe600]/10",
+                games: "neon-border-green text-[#00ff66] bg-[#00ff66]/10",
+                reviews: "neon-border-red text-[#ff003c] bg-[#ff003c]/10"
+            };
+
+            ['home', 'settings', 'games', 'reviews'].forEach(t => {
+                const btn = document.getElementById(`nav-${t}`);
+                btn.className = `nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all ${
+                    t === tabName ? styles[t] : 'text-slate-300 hover:bg-slate-800/60'
+                }`;
+            });
+        }
+
+        function selectGame(gameName) {
+            playTone(550);
+            ['tictactoe', 'chess', 'blockblast', 'stickman', 'dino'].forEach(g => {
+                document.getElementById(`game-container-${g}`).classList.add('hidden');
+                const tabBtn = document.getElementById(`game-tab-${g}`);
+                tabBtn.className = "px-5 py-3 rounded-2xl font-orbitron font-bold text-xs sm:text-sm flex items-center gap-2 transition-all bg-slate-900/80 border border-slate-700 text-slate-300";
+            });
+
+            document.getElementById(`game-container-${gameName}`).classList.remove('hidden');
+            const activeStyles = {
+                tictactoe: "neon-border-blue bg-[#00f3ff]/15 neon-text-blue",
+                chess: "neon-border-red bg-[#ff003c]/15 neon-text-red",
+                blockblast: "neon-border-yellow bg-[#ffe600]/15 neon-text-yellow",
+                stickman: "neon-border-green bg-[#00ff66]/15 neon-text-green",
+                dino: "neon-border-blue bg-[#00f3ff]/15 neon-text-blue"
+            };
+            document.getElementById(`game-tab-${gameName}`).className =
+                `px-5 py-3 rounded-2xl font-orbitron font-bold text-xs sm:text-sm flex items-center gap-2 transition-all ${activeStyles[gameName]}`;
+
+            if (gameName === 'stickman') {
+                resizeStickmanCanvas();
+            } else if (gameName === 'dino') {
+                resizeDinoCanvas();
+            }
+        }
+
+        // ==========================================
+        // 3. JEU 1 : TIC TAC TOE (MORPION)
+        // ==========================================
+        let tttBoard = Array(9).fill('');
+        let tttTurn = 'X';
+        let tttActive = true;
+        let tttMode = 'pvp'; // 'pvp' ou 'ai'
+        let tttScores = { X: 0, O: 0, D: 0 };
+
+        function setTTTMode(mode) {
+            tttMode = mode;
+            const pvpBtn = document.getElementById('ttt-mode-pvp');
+            const aiBtn = document.getElementById('ttt-mode-ai');
+            if (mode === 'pvp') {
+                pvpBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold neon-border-blue bg-[#00f3ff]/20 neon-text-blue";
+                aiBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 text-slate-400";
+            } else {
+                aiBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold neon-border-red bg-[#ff003c]/20 neon-text-red";
+                pvpBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 text-slate-400";
+            }
+            tttScores = { X: 0, O: 0, D: 0 };
+            resetTTT();
+        }
+
+        function renderTTT() {
+            const boardEl = document.getElementById('ttt-board');
+            boardEl.innerHTML = '';
+            tttBoard.forEach((val, idx) => {
+                const cell = document.createElement('button');
+                cell.className = `aspect-square rounded-2xl bg-slate-900/90 border border-slate-700 hover:border-[#ffe600] flex items-center justify-center font-orbitron font-black text-4xl transition-all ${
+                    val === 'X' ? 'neon-text-blue neon-border-blue' : val === 'O' ? 'neon-text-red neon-border-red' : ''
+                }`;
+                cell.textContent = val;
+                cell.onclick = () => handleTTTMove(idx);
+                boardEl.appendChild(cell);
+            });
+            updateTTTUI();
+        }
+
+        function handleTTTMove(idx) {
+            if (!tttActive || tttBoard[idx] !== '') return;
+            tttBoard[idx] = tttTurn;
+            playTone(tttTurn === 'X' ? 600 : 440, "32n");
+
+            if (checkTTTWin(tttTurn)) {
+                tttActive = false;
+                tttScores[tttTurn]++;
+                playTone(880, "8n");
+                renderTTT();
+                return;
+            }
+            if (!tttBoard.includes('')) {
+                tttActive = false;
+                tttScores.D++;
+                renderTTT();
+                return;
+            }
+
+            tttTurn = tttTurn === 'X' ? 'O' : 'X';
+            renderTTT();
+
+            if (tttMode === 'ai' && tttTurn === 'O' && tttActive) {
+                setTimeout(makeAIMove, 350);
+            }
+        }
+
+        function makeAIMove() {
+            if (!tttActive) return;
+            const empty = tttBoard.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+            if (empty.length === 0) return;
+
+            // IA simple : gagner, bloquer, ou centre/aléatoire
+            let move = findBestTTTMove('O') ?? findBestTTTMove('X') ?? (tttBoard[4] === '' ? 4 : empty[Math.floor(Math.random() * empty.length)]);
+            handleTTTMove(move);
+        }
+
+        function findBestTTTMove(player) {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            for (let [a, b, c] of wins) {
+                const line = [tttBoard[a], tttBoard[b], tttBoard[c]];
+                if (line.filter(v => v === player).length === 2 && line.includes('')) {
+                    return [a, b, c][line.indexOf('')];
+                }
+            }
+            return null;
+        }
+
+        function checkTTTWin(player) {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            return wins.some(([a, b, c]) => tttBoard[a] === player && tttBoard[b] === player && tttBoard[c] === player);
+        }
+
+        function updateTTTUI() {
+            const t = i18n[currentLang];
+            document.getElementById('ttt-score-x').textContent = tttScores.X;
+            document.getElementById('ttt-score-o').textContent = tttScores.O;
+            document.getElementById('ttt-score-draw').textContent = tttScores.D;
+            document.getElementById('ttt-label-o').textContent = tttMode === 'ai' ? t.ttt_ai_name : t.ttt_player_o;
+
+            const statusEl = document.getElementById('ttt-status');
+            if (!tttActive) {
+                if (checkTTTWin('X')) statusEl.textContent = t.ttt_win_x;
+                else if (checkTTTWin('O')) statusEl.textContent = tttMode === 'ai' ? t.ttt_win_ai : t.ttt_win_o;
+                else statusEl.textContent = t.ttt_draw;
+            } else {
+                statusEl.textContent = tttTurn === 'X' ? t.ttt_turn_x : (tttMode === 'ai' ? t.ttt_turn_ai : t.ttt_turn_o);
+            }
+        }
+
+        function resetTTT() {
+            tttBoard = Array(9).fill('');
+            tttTurn = 'X';
+            tttActive = true;
+            renderTTT();
+        }
+
+        // ==========================================
+        // 4. JEU 2 : ÉCHECS LOCAL (2 JOUEURS NOMMÉS)
+        // ==========================================
+        let chessP1Name = "Joueur 1";
+        let chessP2Name = "Joueur 2";
+        let chessBoard = [];
+        let chessTurn = 'w'; // 'w' ou 'b'
+        let chessSelected = null;
+        let chessValidMoves = [];
+        let chessCapWhite = [];
+        let chessCapBlack = [];
+        let chessOver = false;
+
+        const chessIcons = {
+            wK: 'fa-chess-king', wQ: 'fa-chess-queen', wR: 'fa-chess-rook',
+            wB: 'fa-chess-bishop', wN: 'fa-chess-knight', wP: 'fa-chess-pawn',
+            bK: 'fa-chess-king', bQ: 'fa-chess-queen', bR: 'fa-chess-rook',
+            bB: 'fa-chess-bishop', bN: 'fa-chess-knight', bP: 'fa-chess-pawn'
+        };
+
+        function applyChessNames() {
+            const p1 = document.getElementById('chess-p1-input').value.trim();
+            const p2 = document.getElementById('chess-p2-input').value.trim();
+            chessP1Name = p1 || (currentLang === 'fr' ? 'Joueur 1' : 'Player 1');
+            chessP2Name = p2 || (currentLang === 'fr' ? 'Joueur 2' : 'Player 2');
+            playTone(660);
+            updateChessUI();
+        }
+
+        function resetChessGame() {
+            chessBoard = [
+                ['bR','bN','bB','bQ','bK','bB','bN','bR'],
+                ['bP','bP','bP','bP','bP','bP','bP','bP'],
+                [null,null,null,null,null,null,null,null],
+                [null,null,null,null,null,null,null,null],
+                [null,null,null,null,null,null,null,null],
+                [null,null,null,null,null,null,null,null],
+                ['wP','wP','wP','wP','wP','wP','wP','wP'],
+                ['wR','wN','wB','wQ','wK','wB','wN','wR']
+            ];
+            chessTurn = 'w';
+            chessSelected = null;
+            chessValidMoves = [];
+            chessCapWhite = [];
+            chessCapBlack = [];
+            chessOver = false;
+            document.getElementById('chess-status-msg').textContent = '';
+            renderChess();
+            updateChessUI();
+        }
+
+        function renderChess() {
+            const boardEl = document.getElementById('chess-board');
+            boardEl.innerHTML = '';
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const cell = document.createElement('div');
+                    const isLight = (r + c) % 2 === 0;
+                    cell.className = `chess-cell ${isLight ? 'chess-light' : 'chess-dark'}`;
+
+                    if (chessSelected && chessSelected.r === r && chessSelected.c === c) {
+                        cell.classList.add('chess-selected');
+                    }
+
+                    const isValid = chessValidMoves.some(m => m.r === r && m.c === c);
+                    if (isValid) {
+                        if (chessBoard[r][c]) cell.classList.add('chess-capture');
+                        else cell.classList.add('chess-valid');
+                    }
+
+                    const piece = chessBoard[r][c];
+                    if (piece) {
+                        const icon = document.createElement('i');
+                        const isWhite = piece.startsWith('w');
+                        icon.className = `fa-solid ${chessIcons[piece]} ${isWhite ? 'neon-text-blue' : 'neon-text-red'}`;
+                        cell.appendChild(icon);
+                    }
+
+                    cell.onclick = () => onChessCellClick(r, c);
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        function onChessCellClick(r, c) {
+            if (chessOver) return;
+            const clickedPiece = chessBoard[r][c];
+
+            // Si un coup valide est cliqué
+            const move = chessValidMoves.find(m => m.r === r && m.c === c);
+            if (chessSelected && move) {
+                const movingPiece = chessBoard[chessSelected.r][chessSelected.c];
+                const targetPiece = chessBoard[r][c];
+
+                if (targetPiece) {
+                    if (chessTurn === 'w') chessCapWhite.push(targetPiece);
+                    else chessCapBlack.push(targetPiece);
+                    playTone(320, "16n");
+                } else {
+                    playTone(540, "32n");
+                }
+
+                // Promotion automatique de pion en Dame
+                if (movingPiece === 'wP' && r === 0) chessBoard[r][c] = 'wQ';
+                else if (movingPiece === 'bP' && r === 7) chessBoard[r][c] = 'bQ';
+                else chessBoard[r][c] = movingPiece;
+
+                chessBoard[chessSelected.r][chessSelected.c] = null;
+
+                // Vérifier prise du Roi
+                if (targetPiece === 'bK' || targetPiece === 'wK') {
+                    chessOver = true;
+                    const winner = chessTurn === 'w' ? chessP1Name : chessP2Name;
+                    document.getElementById('chess-status-msg').textContent =
+                        `${i18n[currentLang].chess_king_captured} ${winner} !`;
+                    playTone(880, "4n");
+                } else {
+                    chessTurn = chessTurn === 'w' ? 'b' : 'w';
+                }
+
+                chessSelected = null;
+                chessValidMoves = [];
+                renderChess();
+                updateChessUI();
+                return;
+            }
+
+            // Sélection d'une pièce du joueur actif
+            if (clickedPiece && clickedPiece.startsWith(chessTurn)) {
+                chessSelected = { r, c };
+                chessValidMoves = getPseudoLegalMoves(r, c, clickedPiece);
+                playTone(620, "32n");
+            } else {
+                chessSelected = null;
+                chessValidMoves = [];
+            }
+            renderChess();
+        }
+
+        function getPseudoLegalMoves(r, c, piece) {
+            const moves = [];
+            const color = piece[0];
+            const type = piece[1];
+            const inBounds = (nr, nc) => nr >= 0 && nr < 8 && nc >= 0 && nc < 8;
+            const isEnemy = (nr, nc) => chessBoard[nr][nc] && !chessBoard[nr][nc].startsWith(color);
+            const isEmpty = (nr, nc) => !chessBoard[nr][nc];
+
+            const addRay = (dr, dc) => {
+                let nr = r + dr, nc = c + dc;
+                while (inBounds(nr, nc)) {
+                    if (isEmpty(nr, nc)) {
+                        moves.push({ r: nr, c: nc });
+                    } else {
+                        if (isEnemy(nr, nc)) moves.push({ r: nr, c: nc });
+                        break;
+                    }
+                    nr += dr; nc += dc;
+                }
+            };
+
+            if (type === 'P') {
+                const dir = color === 'w' ? -1 : 1;
+                const startRow = color === 'w' ? 6 : 1;
+                if (inBounds(r + dir, c) && isEmpty(r + dir, c)) {
+                    moves.push({ r: r + dir, c });
+                    if (r === startRow && isEmpty(r + 2 * dir, c)) {
+                        moves.push({ r: r + 2 * dir, c });
+                    }
+                }
+                [-1, 1].forEach(dc => {
+                    if (inBounds(r + dir, c + dc) && isEnemy(r + dir, c + dc)) {
+                        moves.push({ r: r + dir, c: c + dc });
+                    }
+                });
+            } else if (type === 'R') {
+                [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => addRay(dr, dc));
+            } else if (type === 'B') {
+                [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dr, dc]) => addRay(dr, dc));
+            } else if (type === 'Q') {
+                [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dr, dc]) => addRay(dr, dc));
+            } else if (type === 'N') {
+                [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => {
+                    const nr = r + dr, nc = c + dc;
+                    if (inBounds(nr, nc) && (isEmpty(nr, nc) || isEnemy(nr, nc))) moves.push({ r: nr, c: nc });
+                });
+            } else if (type === 'K') {
+                [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]].forEach(([dr, dc]) => {
+                    const nr = r + dr, nc = c + dc;
+                    if (inBounds(nr, nc) && (isEmpty(nr, nc) || isEnemy(nr, nc))) moves.push({ r: nr, c: nc });
+                });
+            }
+            return moves;
+        }
+
+        function updateChessUI() {
+            const t = i18n[currentLang];
+            const banner = document.getElementById('chess-turn-banner');
+            if (chessTurn === 'w') {
+                banner.textContent = `${t.chess_turn} ${chessP1Name} (${t.chess_white})`;
+                banner.className = "font-orbitron font-bold text-sm sm:text-base neon-text-blue";
+            } else {
+                banner.textContent = `${t.chess_turn} ${chessP2Name} (${t.chess_black})`;
+                banner.className = "font-orbitron font-bold text-sm sm:text-base neon-text-red";
+            }
+
+            document.getElementById('cap-by-p1-label').textContent = `${t.chess_captured_by} ${chessP1Name} :`;
+            document.getElementById('cap-by-p2-label').textContent = `${t.chess_captured_by} ${chessP2Name} :`;
+
+            document.getElementById('chess-cap-white').innerHTML = chessCapWhite.map(p => `<i class="fa-solid ${chessIcons[p]} mr-1"></i>`).join('');
+            document.getElementById('chess-cap-black').innerHTML = chessCapBlack.map(p => `<i class="fa-solid ${chessIcons[p]} mr-1"></i>`).join('');
+        }
+
+        // ==========================================
+        // 5. JEU 3 : NEON BLOCK BLAST (GRILLE 8x8)
+        // ==========================================
+        const BB_SIZE = 8;
+        let bbGrid = [];
+        let bbScore = 0;
+        let bbBest = 0;
+        let bbTray = [null, null, null];
+        let bbSelectedTrayIdx = null;
+        let bbHoverCell = null;
+        let bbIsDragging = false;
+        let bbDragGhost = null;
+        let bbRecentlyCleared = new Set();
+
+        const BB_SHAPES = [
+            { cells: [[0,0]], color: 'blue' },
+            { cells: [[0,0],[0,1]], color: 'green' },
+            { cells: [[0,0],[1,0]], color: 'yellow' },
+            { cells: [[0,0],[0,1],[0,2]], color: 'blue' },
+            { cells: [[0,0],[1,0],[2,0]], color: 'red' },
+            { cells: [[0,0],[0,1],[1,0],[1,1]], color: 'yellow' }, // Carré 2x2
+            { cells: [[0,0],[1,0],[1,1]], color: 'green' }, // Petit L
+            { cells: [[0,0],[0,1],[1,0]], color: 'red' }, // Coin inversé
+            { cells: [[0,0],[0,1],[0,2],[1,1]], color: 'red' }, // T
+            { cells: [[0,0],[1,0],[2,0],[2,1]], color: 'blue' }, // Grand L
+            { cells: [[0,0],[0,1],[0,2],[0,3]], color: 'green' }, // Barre 4 H
+            { cells: [[0,0],[1,0],[2,0],[3,0]], color: 'yellow' } // Barre 4 V
+        ];
+
+        function initBlockBlast() {
+            bbGrid = Array.from({ length: BB_SIZE }, () => Array(BB_SIZE).fill(null));
+            bbScore = 0;
+            bbRecentlyCleared.clear();
+            document.getElementById('bb-gameover').classList.add('hidden');
+            document.getElementById('bb-combo-msg').textContent = '';
+            spawnBBTray();
+            updateBBScore(0);
+            renderBBGrid();
+        }
+
+        function spawnBBTray() {
+            bbTray = [0, 1, 2].map(() => {
+                const template = BB_SHAPES[Math.floor(Math.random() * BB_SHAPES.length)];
+                return JSON.parse(JSON.stringify(template));
+            });
+            bbSelectedTrayIdx = 0;
+            renderBBTray();
+        }
+
+        function buildShapeElement(piece, cellSizeClass = 'w-3.5 h-3.5') {
+            const maxR = Math.max(...piece.cells.map(c => c[0])) + 1;
+            const maxC = Math.max(...piece.cells.map(c => c[1])) + 1;
+            const mini = document.createElement('div');
+            mini.style.display = 'grid';
+            mini.style.gridTemplateColumns = `repeat(${maxC}, minmax(0, 1fr))`;
+            mini.style.gap = '3px';
+
+            for (let r = 0; r < maxR; r++) {
+                for (let c = 0; c < maxC; c++) {
+                    const dot = document.createElement('div');
+                    const filled = piece.cells.some(([pr, pc]) => pr === r && pc === c);
+                    dot.className = `${cellSizeClass} rounded-[4px] ${filled ? `bb-filled-${piece.color}` : 'bg-transparent'}`;
+                    mini.appendChild(dot);
+                }
+            }
+            return mini;
+        }
+
+        function renderBBTray() {
+            const dock = document.getElementById('bb-dock');
+            dock.innerHTML = '';
+
+            bbTray.forEach((piece, idx) => {
+                const slot = document.createElement('div');
+                const isSelected = bbSelectedTrayIdx === idx && piece !== null;
+                slot.className = `bb-tray-slot p-3 rounded-2xl transition-all flex flex-col items-center justify-center min-h-[95px] w-full relative ${
+                    !piece ? 'opacity-20 pointer-events-none bg-slate-950/40 border border-slate-900' :
+                    isSelected ? 'bg-slate-800/90 neon-border-green scale-105 shadow-lg' : 'bg-slate-950/80 border border-slate-800 hover:border-[#ffe600]'
+                }`;
+
+                if (piece) {
+                    if (isSelected) {
+                        const badge = document.createElement('span');
+                        badge.className = 'absolute -top-2 px-2 py-0.5 rounded-full text-[9px] font-orbitron font-bold bg-[#00ff66] text-slate-950';
+                        badge.textContent = currentLang === 'fr' ? 'ACTIF' : 'ACTIVE';
+                        slot.appendChild(badge);
+                    }
+
+                    slot.appendChild(buildShapeElement(piece, 'w-4 h-4'));
+
+                    // Sélection au clic + début de glisser-déposer (Pointer Events)
+                    slot.onpointerdown = (e) => {
+                        e.preventDefault();
+                        bbSelectedTrayIdx = idx;
+                        playTone(520, "32n");
+                        renderBBTray();
+                        renderBBGrid();
+                        startBBDrag(e, piece);
+                    };
+                }
+                dock.appendChild(slot);
+            });
+        }
+
+        function startBBDrag(e, piece) {
+            bbIsDragging = true;
+            if (bbDragGhost) bbDragGhost.remove();
+
+            bbDragGhost = document.createElement('div');
+            bbDragGhost.className = 'bb-dragging-ghost';
+            bbDragGhost.appendChild(buildShapeElement(piece, 'w-7 h-7'));
+            bbDragGhost.style.left = `${e.clientX}px`;
+            bbDragGhost.style.top = `${e.clientY}px`;
+            document.body.appendChild(bbDragGhost);
+        }
+
+        function updateBBDrag(e) {
+            if (!bbIsDragging || !bbDragGhost) return;
+            bbDragGhost.style.left = `${e.clientX}px`;
+            bbDragGhost.style.top = `${e.clientY - 25}px`;
+
+            const targetCell = getCellFromCoordinates(e.clientX, e.clientY - 25);
+            if (targetCell) {
+                if (!bbHoverCell || bbHoverCell.r !== targetCell.r || bbHoverCell.c !== targetCell.c) {
+                    bbHoverCell = targetCell;
+                    renderBBGrid();
+                }
+            } else if (bbHoverCell !== null) {
+                bbHoverCell = null;
+                renderBBGrid();
+            }
+        }
+
+        function endBBDrag(e) {
+            if (!bbIsDragging) return;
+            bbIsDragging = false;
+            if (bbDragGhost) {
+                bbDragGhost.remove();
+                bbDragGhost = null;
+            }
+
+            if (bbHoverCell) {
+                const { r, c } = bbHoverCell;
+                bbHoverCell = null;
+                placeBBPiece(r, c);
+            }
+        }
+
+        function getCellFromCoordinates(clientX, clientY) {
+            const gridEl = document.getElementById('bb-grid');
+            if (!gridEl) return null;
+            const rect = gridEl.getBoundingClientRect();
+            if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+                return null;
+            }
+            const col = Math.floor(((clientX - rect.left) / rect.width) * BB_SIZE);
+            const row = Math.floor(((clientY - rect.top) / rect.height) * BB_SIZE);
+            if (row >= 0 && row < BB_SIZE && col >= 0 && col < BB_SIZE) {
+                return { r: row, c: col };
+            }
+            return null;
+        }
+
+        window.addEventListener('pointermove', updateBBDrag);
+        window.addEventListener('pointerup', endBBDrag);
+
+        function canPlaceBB(piece, baseR, baseC) {
+            if (!piece) return false;
+            return piece.cells.every(([dr, dc]) => {
+                const r = baseR + dr;
+                const c = baseC + dc;
+                return r >= 0 && r < BB_SIZE && c >= 0 && c < BB_SIZE && bbGrid[r][c] === null;
+            });
+        }
+
+        function renderBBGrid() {
+            const gridEl = document.getElementById('bb-grid');
+            gridEl.innerHTML = '';
+            const activePiece = bbSelectedTrayIdx !== null ? bbTray[bbSelectedTrayIdx] : null;
+
+            let previewCells = [];
+            let previewValid = false;
+            if (activePiece && bbHoverCell) {
+                previewValid = canPlaceBB(activePiece, bbHoverCell.r, bbHoverCell.c);
+                previewCells = activePiece.cells.map(([dr, dc]) => `${bbHoverCell.r + dr},${bbHoverCell.c + dc}`);
+            }
+
+            for (let r = 0; r < BB_SIZE; r++) {
+                for (let c = 0; c < BB_SIZE; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'bb-cell';
+                    const val = bbGrid[r][c];
+                    if (val) cell.classList.add(`bb-filled-${val}`);
+                    if (bbRecentlyCleared.has(`${r},${c}`)) cell.classList.add('bb-clear-anim');
+
+                    if (previewCells.includes(`${r},${c}`)) {
+                        cell.classList.add(previewValid ? 'preview-valid' : 'preview-invalid');
+                    }
+
+                    cell.onmouseenter = () => {
+                        if (!bbIsDragging) {
+                            bbHoverCell = { r, c };
+                            renderBBGrid();
+                        }
+                    };
+                    cell.onclick = () => placeBBPiece(r, c);
+                    gridEl.appendChild(cell);
+                }
+            }
+            gridEl.onmouseleave = () => {
+                if (!bbIsDragging) {
+                    bbHoverCell = null;
+                    renderBBGrid();
+                }
+            };
+        }
+
+        function placeBBPiece(baseR, baseC) {
+            if (bbSelectedTrayIdx === null) return;
+            const piece = bbTray[bbSelectedTrayIdx];
+            if (!canPlaceBB(piece, baseR, baseC)) {
+                playTone(200, "16n");
+                renderBBGrid();
+                return;
+            }
+
+            piece.cells.forEach(([dr, dc]) => {
+                bbGrid[baseR + dr][baseC + dc] = piece.color;
+            });
+
+            playTone(580, "16n");
+            let gained = piece.cells.length * 10;
+
+            // Vérification des lignes et colonnes pleines
+            const fullRows = [];
+            const fullCols = [];
+            for (let r = 0; r < BB_SIZE; r++) {
+                if (bbGrid[r].every(cell => cell !== null)) fullRows.push(r);
+            }
+            for (let c = 0; c < BB_SIZE; c++) {
+                let colFull = true;
+                for (let r = 0; r < BB_SIZE; r++) {
+                    if (bbGrid[r][c] === null) colFull = false;
+                }
+                if (colFull) fullCols.push(c);
+            }
+
+            bbRecentlyCleared.clear();
+            fullRows.forEach(r => {
+                for (let c = 0; c < BB_SIZE; c++) {
+                    bbGrid[r][c] = null;
+                    bbRecentlyCleared.add(`${r},${c}`);
+                }
+            });
+            fullCols.forEach(c => {
+                for (let r = 0; r < BB_SIZE; r++) {
+                    bbGrid[r][c] = null;
+                    bbRecentlyCleared.add(`${r},${c}`);
+                }
+            });
+
+            const totalCleared = fullRows.length + fullCols.length;
+            if (totalCleared > 0) {
+                gained += totalCleared * 100 * totalCleared;
+                playTone(880, "8n");
+                document.getElementById('bb-combo-msg').innerHTML =
+                    `<span class="neon-text-yellow font-orbitron font-bold">${i18n[currentLang].bb_combo} ${totalCleared} (+${totalCleared * 100 * totalCleared})</span>`;
+                setTimeout(() => { bbRecentlyCleared.clear(); }, 420);
+            } else {
+                document.getElementById('bb-combo-msg').textContent = '';
+            }
+
+            updateBBScore(gained);
+
+            // Retirer la pièce utilisée
+            bbTray[bbSelectedTrayIdx] = null;
+            const nextAvailable = bbTray.findIndex(p => p !== null);
+            if (nextAvailable === -1) {
+                spawnBBTray();
+            } else {
+                bbSelectedTrayIdx = nextAvailable;
+                renderBBTray();
+            }
+
+            renderBBGrid();
+            checkBBGameOver();
+        }
+
+        function updateBBScore(add) {
+            bbScore += add;
+            if (bbScore > bbBest) bbBest = bbScore;
+            document.getElementById('bb-score').textContent = bbScore;
+            document.getElementById('bb-best').textContent = bbBest;
+        }
+
+        function checkBBGameOver() {
+            const remaining = bbTray.filter(p => p !== null);
+            const canMove = remaining.some(piece => {
+                for (let r = 0; r < BB_SIZE; r++) {
+                    for (let c = 0; c < BB_SIZE; c++) {
+                        if (canPlaceBB(piece, r, c)) return true;
+                    }
+                }
+                return false;
+            });
+
+            if (!canMove) {
+                document.getElementById('bb-final-val').textContent = bbScore;
+                document.getElementById('bb-gameover').classList.remove('hidden');
+                playTone(180, "4n");
+            }
+        }
+
+        // ==========================================
+        // 6. ONGLET AVIS & SOUHAITS DES UTILISATEURS
+        // ==========================================
+        let selectedRating = 5;
+        let userReviews = [
+            {
+                author: "NovaGamer",
+                rating: 5,
+                color: "blue",
+                comment_fr: "Les couleurs néon bleu, rouge, jaune et vert rendent super bien ! Le mode 2 joueurs aux échecs avec nos prénoms est génial.",
+                comment_en: "The blue, red, yellow, and green neon colors look amazing! The 2-player chess mode with custom names is awesome.",
+                wish_fr: "Ajouter un jeu de Pong néon ou de Snake multijoueur !",
+                wish_en: "Add a Neon Pong or multiplayer Snake game!"
+            },
+            {
+                author: "Lina_Cyber",
+                rating: 5,
+                color: "yellow",
+                comment_fr: "Addicte au Block Blast Néon, les combos lumineux sont hyper satisfaisants.",
+                comment_en: "Addicted to Neon Block Blast, the glowing line combos are super satisfying.",
+                wish_fr: "Un classement mondial des meilleurs scores sur Block Blast.",
+                wish_en: "A global high-score leaderboard for Block Blast."
+            },
+            {
+                author: "Maxence_92",
+                rating: 4,
+                color: "red",
+                comment_fr: "Très fluide et facile de passer du français à l'anglais dans les paramètres.",
+                comment_en: "Very smooth and easy to switch between French and English in the settings.",
+                wish_fr: "Ajouter un chronomètre blitz pour les parties d'échecs locales.",
+                wish_en: "Add a blitz timer for local chess matches."
+            }
+        ];
+
+        function setRating(stars) {
+            selectedRating = stars;
+            playTone(500 + stars * 60, "32n");
+            document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+                btn.className = `star-btn text-xl ${idx < stars ? 'text-[#ffe600]' : 'text-slate-600'}`;
+            });
+        }
+
+        function submitReview(e) {
+            e.preventDefault();
+            const author = document.getElementById('rev-author').value.trim();
+            const comment = document.getElementById('rev-comment').value.trim();
+            const wish = document.getElementById('rev-wish').value.trim();
+            if (!author || !comment || !wish) return;
+
+            const colors = ['green', 'blue', 'yellow', 'red'];
+            const color = colors[userReviews.length % colors.length];
+
+            userReviews.unshift({
+                author,
+                rating: selectedRating,
+                color,
+                comment_fr: comment,
+                comment_en: comment,
+                wish_fr: wish,
+                wish_en: wish
+            });
+
+            document.getElementById('rev-author').value = '';
+            document.getElementById('rev-comment').value = '';
+            document.getElementById('rev-wish').value = '';
+            setRating(5);
+            playTone(780, "8n");
+            renderReviews();
+        }
+
+        function renderReviews() {
+            const listEl = document.getElementById('reviews-list');
+            const t = i18n[currentLang];
+            document.getElementById('rev-count-badge').textContent = `${userReviews.length} ${t.rev_count_unit}`;
+
+            listEl.innerHTML = userReviews.map(rev => {
+                const starsHtml = Array.from({ length: 5 }, (_, i) =>
+                    `<i class="fa-solid fa-star text-xs ${i < rev.rating ? 'text-[#ffe600]' : 'text-slate-700'}"></i>`
+                ).join('');
+                const commentText = currentLang === 'fr' ? rev.comment_fr : rev.comment_en;
+                const wishText = currentLang === 'fr' ? rev.wish_fr : rev.wish_en;
+
+                return `
+                    <div class="glass-panel rounded-2xl p-5 neon-border-${rev.color} space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center font-orbitron font-bold text-sm neon-text-${rev.color}">
+                                    ${rev.author.charAt(0).toUpperCase()}
+                                </div>
+                                <span class="font-bold text-white text-sm">${escapeHTML(rev.author)}</span>
+                            </div>
+                            <div class="flex gap-1">${starsHtml}</div>
+                        </div>
+                        <p class="text-slate-300 text-sm leading-relaxed">${escapeHTML(commentText)}</p>
+                        <div class="p-3 rounded-xl bg-slate-950/80 border border-[#ffe600]/30 flex items-start gap-2 text-xs">
+                            <i class="fa-solid fa-wand-magic-sparkles neon-text-yellow mt-0.5"></i>
+                            <div>
+                                <span class="font-orbitron font-bold neon-text-yellow">${t.rev_wish_badge} </span>
+                                <span class="text-slate-200">${escapeHTML(wishText)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        // ==========================================
+        // 7. JEU 4 : NEON STICKMAN HOOK (10 NIVEAUX)
+        // ==========================================
+        const STICKMAN_LEVELS = [
+            // Niveau 1 : Initiation simple
+            {
+                start: { x: 100, y: 150 },
+                finishX: 1150,
+                anchors: [{ x: 320, y: 95 }, { x: 640, y: 95 }, { x: 940, y: 95 }],
+                bumpers: [{ x: 480, y: 330, r: 28 }],
+                hazards: []
+            },
+            // Niveau 2 : Grand saut avec bumper
+            {
+                start: { x: 100, y: 130 },
+                finishX: 1350,
+                anchors: [{ x: 330, y: 90 }, { x: 760, y: 85 }, { x: 1120, y: 95 }],
+                bumpers: [{ x: 540, y: 340, r: 30 }, { x: 940, y: 340, r: 30 }],
+                hazards: [{ x: 520, y: 385, w: 90, h: 16 }]
+            },
+            // Niveau 3 : Premiers lasers rouges
+            {
+                start: { x: 100, y: 140 },
+                finishX: 1500,
+                anchors: [{ x: 320, y: 85 }, { x: 650, y: 110 }, { x: 980, y: 80 }, { x: 1280, y: 105 }],
+                bumpers: [{ x: 810, y: 330, r: 28 }],
+                hazards: [{ x: 460, y: 270, w: 22, h: 130 }, { x: 1120, y: 0, w: 22, h: 145 }]
+            },
+            // Niveau 4 : Balancier haut / bas
+            {
+                start: { x: 100, y: 120 },
+                finishX: 1650,
+                anchors: [{ x: 340, y: 80 }, { x: 680, y: 140 }, { x: 1050, y: 75 }, { x: 1400, y: 115 }],
+                bumpers: [{ x: 500, y: 345, r: 32 }, { x: 1220, y: 345, r: 32 }],
+                hazards: [{ x: 670, y: 0, w: 24, h: 90 }, { x: 860, y: 260, w: 24, h: 140 }]
+            },
+            // Niveau 5 : Chaîne de bumpers
+            {
+                start: { x: 100, y: 160 },
+                finishX: 1750,
+                anchors: [{ x: 360, y: 95 }, { x: 920, y: 85 }, { x: 1480, y: 90 }],
+                bumpers: [{ x: 580, y: 335, r: 32 }, { x: 750, y: 320, r: 32 }, { x: 1180, y: 335, r: 32 }],
+                hazards: [{ x: 910, y: 255, w: 24, h: 145 }, { x: 1320, y: 0, w: 24, h: 155 }]
+            },
+            // Niveau 6 : Slalom laser
+            {
+                start: { x: 100, y: 130 },
+                finishX: 1900,
+                anchors: [{ x: 320, y: 85 }, { x: 660, y: 85 }, { x: 1020, y: 85 }, { x: 1380, y: 85 }, { x: 1680, y: 95 }],
+                bumpers: [{ x: 840, y: 345, r: 28 }],
+                hazards: [
+                    { x: 490, y: 0, w: 20, h: 150 },
+                    { x: 840, y: 0, w: 20, h: 140 },
+                    { x: 1200, y: 250, w: 20, h: 150 },
+                    { x: 1530, y: 0, w: 20, h: 155 }
+                ]
+            },
+            // Niveau 7 : Grand vide cybernétique
+            {
+                start: { x: 100, y: 110 },
+                finishX: 2050,
+                anchors: [{ x: 360, y: 80 }, { x: 820, y: 75 }, { x: 1300, y: 80 }, { x: 1780, y: 85 }],
+                bumpers: [{ x: 590, y: 350, r: 34 }, { x: 1540, y: 350, r: 34 }],
+                hazards: [{ x: 1050, y: 240, w: 26, h: 160 }, { x: 1050, y: 0, w: 26, h: 95 }]
+            },
+            // Niveau 8 : Précision pendulaire
+            {
+                start: { x: 100, y: 140 },
+                finishX: 2200,
+                anchors: [{ x: 330, y: 90 }, { x: 700, y: 120 }, { x: 1100, y: 80 }, { x: 1520, y: 115 }, { x: 1920, y: 85 }],
+                bumpers: [{ x: 510, y: 340, r: 28 }, { x: 1310, y: 340, r: 28 }],
+                hazards: [
+                    { x: 700, y: 0, w: 20, h: 75 },
+                    { x: 900, y: 255, w: 22, h: 145 },
+                    { x: 1720, y: 0, w: 22, h: 165 }
+                ]
+            },
+            // Niveau 9 : Haute vélocité
+            {
+                start: { x: 100, y: 120 },
+                finishX: 2350,
+                anchors: [{ x: 350, y: 80 }, { x: 780, y: 80 }, { x: 1220, y: 80 }, { x: 1660, y: 80 }, { x: 2080, y: 85 }],
+                bumpers: [{ x: 560, y: 345, r: 32 }, { x: 1000, y: 345, r: 32 }, { x: 1870, y: 345, r: 32 }],
+                hazards: [
+                    { x: 560, y: 0, w: 22, h: 145 },
+                    { x: 1440, y: 245, w: 24, h: 155 },
+                    { x: 1440, y: 0, w: 24, h: 105 }
+                ]
+            },
+            // Niveau 10 : Maître du Néon (Finale)
+            {
+                start: { x: 100, y: 115 },
+                finishX: 2600,
+                anchors: [
+                    { x: 340, y: 80 }, { x: 720, y: 105 }, { x: 1140, y: 75 },
+                    { x: 1560, y: 105 }, { x: 1980, y: 75 }, { x: 2340, y: 85 }
+                ],
+                bumpers: [{ x: 530, y: 345, r: 30 }, { x: 1350, y: 345, r: 30 }, { x: 2160, y: 345, r: 30 }],
+                hazards: [
+                    { x: 530, y: 0, w: 22, h: 145 },
+                    { x: 930, y: 245, w: 24, h: 155 },
+                    { x: 1770, y: 245, w: 24, h: 155 },
+                    { x: 1770, y: 0, w: 24, h: 100 }
+                ]
+            }
+        ];
+
+        let stickmanCurrentLevel = 0;
+        let stickmanState = null;
+        let stickmanHolding = false;
+        let stickmanAnimId = null;
+
+        function initStickmanHook() {
+            const select = document.getElementById('stickman-level-select');
+            select.innerHTML = '';
+            for (let i = 0; i < STICKMAN_LEVELS.length; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `${i + 1} / ${STICKMAN_LEVELS.length}`;
+                select.appendChild(opt);
+            }
+
+            const canvas = document.getElementById('stickman-canvas');
+            const holdBtn = document.getElementById('stickman-hold-btn');
+
+            const startHold = (e) => {
+                if (e) e.preventDefault();
+                if (!stickmanState) return;
+                if (stickmanState.won) {
+                    loadStickmanLevel((stickmanCurrentLevel + 1) % STICKMAN_LEVELS.length);
+                    return;
+                }
+                if (stickmanState.dead) {
+                    loadStickmanLevel(stickmanCurrentLevel);
+                    return;
+                }
+                stickmanHolding = true;
+                attachNearestAnchor();
+            };
+
+            const endHold = (e) => {
+                if (e) e.preventDefault();
+                stickmanHolding = false;
+                if (stickmanState) stickmanState.hookedAnchor = null;
+            };
+
+            canvas.addEventListener('pointerdown', startHold);
+            window.addEventListener('pointerup', endHold);
+            holdBtn.addEventListener('pointerdown', startHold);
+            holdBtn.addEventListener('pointerup', endHold);
+
+            window.addEventListener('keydown', (e) => {
+                if (document.getElementById('game-container-stickman').classList.contains('hidden')) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    if (!e.repeat) startHold();
+                }
+            });
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'Space') endHold();
+            });
+
+            loadStickmanLevel(0);
+            if (stickmanAnimId) cancelAnimationFrame(stickmanAnimId);
+            stickmanLoop();
+        }
+
+        function resizeStickmanCanvas() {
+            const canvas = document.getElementById('stickman-canvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+            }
+        }
+
+        function loadStickmanLevel(idx) {
+            stickmanCurrentLevel = idx;
+            const select = document.getElementById('stickman-level-select');
+            if (select) select.value = idx;
+
+            const lvl = STICKMAN_LEVELS[idx];
+            stickmanHolding = false;
+            stickmanState = {
+                x: lvl.start.x,
+                y: lvl.start.y,
+                vx: 4.2,
+                vy: -1.5,
+                radius: 13,
+                hookedAnchor: null,
+                ropeLen: 0,
+                trail: [],
+                camX: 0,
+                won: false,
+                dead: false,
+                angle: 0
+            };
+            updateStickmanStatus();
+            resizeStickmanCanvas();
+        }
+
+        function updateStickmanStatus() {
+            const el = document.getElementById('stickman-status-text');
+            if (!el || !stickmanState) return;
+            const lvlNum = stickmanCurrentLevel + 1;
+            if (stickmanState.won) {
+                el.className = "font-orbitron font-bold neon-text-green";
+                el.textContent = currentLang === 'fr'
+                    ? `Niveau ${lvlNum} Terminé ! Cliquez pour le niveau suivant`
+                    : `Level ${lvlNum} Cleared! Click for next level`;
+            } else if (stickmanState.dead) {
+                el.className = "font-orbitron font-bold neon-text-red";
+                el.textContent = currentLang === 'fr'
+                    ? `Éliminé ! Cliquez ou Espace pour recommencer`
+                    : `Wiped Out! Click or press Space to retry`;
+            } else {
+                el.className = "font-orbitron font-bold neon-text-blue";
+                el.textContent = currentLang === 'fr'
+                    ? `Niveau ${lvlNum} / 10 — Balancez-vous !`
+                    : `Level ${lvlNum} / 10 — Swing forward!`;
+            }
+        }
+
+        function attachNearestAnchor() {
+            if (!stickmanState || stickmanState.dead || stickmanState.won) return;
+            const lvl = STICKMAN_LEVELS[stickmanCurrentLevel];
+            let best = null;
+            let bestDist = 330; // Portée maximale du grappin
+
+            lvl.anchors.forEach(a => {
+                const dx = a.x - stickmanState.x;
+                const dy = a.y - stickmanState.y;
+                const dist = Math.hypot(dx, dy);
+                // Privilégier les ancres devant ou légèrement derrière
+                if (dx > -110 && dist < bestDist) {
+                    bestDist = dist;
+                    best = a;
+                }
+            });
+
+            if (best) {
+                stickmanState.hookedAnchor = best;
+                stickmanState.ropeLen = Math.max(55, bestDist * 0.92);
+                playTone(680, "32n");
+            }
+        }
+
+        function stickmanLoop() {
+            const canvas = document.getElementById('stickman-canvas');
+            if (canvas && !document.getElementById('game-container-stickman').classList.contains('hidden')) {
+                if (canvas.width === 0) resizeStickmanCanvas();
+                updateStickmanPhysics(canvas);
+                drawStickmanScene(canvas);
+            }
+            stickmanAnimId = requestAnimationFrame(stickmanLoop);
+        }
+
+        function updateStickmanPhysics(canvas) {
+            const s = stickmanState;
+            if (!s || s.won || s.dead) return;
+
+            const lvl = STICKMAN_LEVELS[stickmanCurrentLevel];
+            const worldH = 400; // Hauteur logique normalisée
+
+            // Gravité & résistance de l'air
+            s.vy += 0.34;
+            s.vx *= 0.996;
+            s.vy *= 0.996;
+
+            // Contrainte pendulaire si accroché
+            if (s.hookedAnchor) {
+                const dx = s.x - s.hookedAnchor.x;
+                const dy = s.y - s.hookedAnchor.y;
+                const dist = Math.hypot(dx, dy);
+
+                // Légère impulsion vers l'avant pendant le balancier
+                if (dx < 0) s.vx += 0.14;
+
+                if (dist > s.ropeLen) {
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+                    s.x = s.hookedAnchor.x + nx * s.ropeLen;
+                    s.y = s.hookedAnchor.y + ny * s.ropeLen;
+
+                    const radialVel = s.vx * nx + s.vy * ny;
+                    if (radialVel > 0) {
+                        s.vx -= radialVel * nx;
+                        s.vy -= radialVel * ny;
+                    }
+                }
+            }
+
+            s.x += s.vx;
+            s.y += s.vy;
+            s.angle += s.vx * 0.04;
+
+            // Traînée lumineuse
+            s.trail.push({ x: s.x, y: s.y });
+            if (s.trail.length > 18) s.trail.shift();
+
+            // Rebonds sur les bumpers jaunes
+            lvl.bumpers.forEach(b => {
+                const dx = s.x - b.x;
+                const dy = s.y - b.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < s.radius + b.r) {
+                    const nx = dx / (dist || 1);
+                    const ny = dy / (dist || 1);
+                    s.x = b.x + nx * (s.radius + b.r + 2);
+                    s.y = b.y + ny * (s.radius + b.r + 2);
+                    s.vx = Math.max(5.5, nx * 10.5);
+                    s.vy = Math.min(-9.5, ny * 11.5);
+                    s.hookedAnchor = null;
+                    playTone(760, "16n");
+                }
+            });
+
+            // Collisions avec les lasers rouges
+            for (const h of lvl.hazards) {
+                if (s.x + s.radius > h.x && s.x - s.radius < h.x + h.w &&
+                    s.y + s.radius > h.y && s.y - s.radius < h.y + h.h) {
+                    s.dead = true;
+                    playTone(170, "8n");
+                    updateStickmanStatus();
+                    return;
+                }
+            }
+
+            // Chute hors limites
+            if (s.y > worldH + 35 || s.y < -60) {
+                s.dead = true;
+                playTone(170, "8n");
+                updateStickmanStatus();
+                return;
+            }
+
+            // Ligne d'arrivée atteinte
+            if (s.x >= lvl.finishX) {
+                s.won = true;
+                playTone(920, "4n");
+                updateStickmanStatus();
+            }
+
+            // Caméra fluide
+            s.camX = Math.max(0, s.x - 220);
+        }
+
+        function drawStickmanScene(canvas) {
+            const ctx = canvas.getContext('2d');
+            const s = stickmanState;
+            const lvl = STICKMAN_LEVELS[stickmanCurrentLevel];
+            const scale = canvas.height / 400;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.scale(scale, scale);
+
+            // Grille de fond néon défilante
+            ctx.strokeStyle = 'rgba(0, 255, 102, 0.07)';
+            ctx.lineWidth = 1;
+            const offsetGrid = -(s.camX % 50);
+            for (let gx = offsetGrid; gx < canvas.width / scale + 50; gx += 50) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, 400);
+                ctx.stroke();
+            }
+            for (let gy = 0; gy <= 400; gy += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(canvas.width / scale, gy);
+                ctx.stroke();
+            }
+
+            ctx.translate(-s.camX, 0);
+
+            // Ligne d'arrivée damier néon vert
+            ctx.fillStyle = 'rgba(0, 255, 102, 0.15)';
+            ctx.fillRect(lvl.finishX, 0, 40, 400);
+            ctx.strokeStyle = '#00ff66';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#00ff66';
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.moveTo(lvl.finishX, 0);
+            ctx.lineTo(lvl.finishX, 400);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Obstacles rouges
+            lvl.hazards.forEach(h => {
+                ctx.fillStyle = '#ff003c';
+                ctx.shadowColor = '#ff003c';
+                ctx.shadowBlur = 14;
+                ctx.fillRect(h.x, h.y, h.w, h.h);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(h.x, h.y, h.w, h.h);
+            });
+            ctx.shadowBlur = 0;
+
+            // Bumpers jaunes
+            lvl.bumpers.forEach(b => {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 230, 0, 0.25)';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#ffe600';
+                ctx.shadowColor = '#ffe600';
+                ctx.shadowBlur = 15;
+                ctx.stroke();
+            });
+            ctx.shadowBlur = 0;
+
+            // Points d'ancrage bleus
+            lvl.anchors.forEach(a => {
+                const isHooked = s.hookedAnchor === a;
+                ctx.beginPath();
+                ctx.arc(a.x, a.y, isHooked ? 13 : 10, 0, Math.PI * 2);
+                ctx.fillStyle = isHooked ? '#00ff66' : '#00f3ff';
+                ctx.shadowColor = isHooked ? '#00ff66' : '#00f3ff';
+                ctx.shadowBlur = 16;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(a.x, a.y, 22, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+            ctx.shadowBlur = 0;
+
+            // Corde du grappin
+            if (s.hookedAnchor) {
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(s.hookedAnchor.x, s.hookedAnchor.y);
+                ctx.strokeStyle = '#00ff66';
+                ctx.lineWidth = 3.5;
+                ctx.shadowColor = '#00ff66';
+                ctx.shadowBlur = 12;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Traînée du Stickman
+            s.trail.forEach((pt, i) => {
+                const alpha = (i / s.trail.length) * 0.45;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, (i / s.trail.length) * s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 255, 102, ${alpha})`;
+                ctx.fill();
+            });
+
+            // Corps du Stickman Néon articulé
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(s.angle);
+            ctx.strokeStyle = '#ffffff';
+            ctx.fillStyle = '#00ff66';
+            ctx.shadowColor = '#00ff66';
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = 3;
+
+            // Tête + corps en boule acrobatique stylisée
+            ctx.beginPath();
+            ctx.arc(0, 0, s.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Visière cybernétique bleue
+            ctx.fillStyle = '#00f3ff';
+            ctx.fillRect(2, -4, 9, 5);
+            ctx.restore();
+            ctx.shadowBlur = 0;
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 8. JEU 5 : NEON DINO RUN (GOOGLE DINO NÉON)
+        // ==========================================
+        let dinoState = null;
+        let dinoBestScore = 0;
+        let dinoAnimId = null;
+
+        function initDinoGame() {
+            const canvas = document.getElementById('dino-canvas');
+            const jumpBtn = document.getElementById('dino-jump-btn');
+            const duckBtn = document.getElementById('dino-duck-btn');
+
+            const triggerJump = (e) => {
+                if (e) e.preventDefault();
+                if (!dinoState) return;
+                if (dinoState.gameOver) {
+                    resetDinoRun();
+                    return;
+                }
+                if (dinoState.onGround) {
+                    dinoState.vy = -13.5;
+                    dinoState.onGround = false;
+                    dinoState.ducking = false;
+                    playTone(620, "32n");
+                }
+            };
+
+            const setDuck = (duck, e) => {
+                if (e) e.preventDefault();
+                if (!dinoState || dinoState.gameOver) return;
+                dinoState.ducking = duck;
+                if (duck && !dinoState.onGround) {
+                    dinoState.vy += 4; // Chute rapide
+                }
+            };
+
+            canvas.addEventListener('pointerdown', triggerJump);
+            jumpBtn.addEventListener('pointerdown', triggerJump);
+            duckBtn.addEventListener('pointerdown', (e) => setDuck(true, e));
+            duckBtn.addEventListener('pointerup', (e) => setDuck(false, e));
+            duckBtn.addEventListener('pointerleave', () => setDuck(false));
+
+            window.addEventListener('keydown', (e) => {
+                if (document.getElementById('game-container-dino').classList.contains('hidden')) return;
+                if (e.code === 'Space' || e.code === 'ArrowUp') {
+                    e.preventDefault();
+                    triggerJump();
+                } else if (e.code === 'ArrowDown') {
+                    e.preventDefault();
+                    setDuck(true);
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'ArrowDown') setDuck(false);
+            });
+
+            resetDinoRun();
+            if (dinoAnimId) cancelAnimationFrame(dinoAnimId);
+            dinoLoop();
+        }
+
+        function resizeDinoCanvas() {
+            const canvas = document.getElementById('dino-canvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+            }
+        }
+
+        function resetDinoRun() {
+            dinoState = {
+                x: 80,
+                y: 230,
+                vy: 0,
+                groundY: 255,
+                onGround: true,
+                ducking: false,
+                speed: 6.5,
+                score: 0,
+                frame: 0,
+                obstacles: [],
+                spawnTimer: 65,
+                gameOver: false
+            };
+            resizeDinoCanvas();
+        }
+
+        function dinoLoop() {
+            const canvas = document.getElementById('dino-canvas');
+            if (canvas && !document.getElementById('game-container-dino').classList.contains('hidden')) {
+                if (canvas.width === 0) resizeDinoCanvas();
+                updateDinoPhysics();
+                drawDinoScene(canvas);
+            }
+            dinoAnimId = requestAnimationFrame(dinoLoop);
+        }
+
+        function updateDinoPhysics() {
+            const d = dinoState;
+            if (!d || d.gameOver) return;
+
+            d.frame++;
+            d.score += 0.22;
+            d.speed = Math.min(15, 6.5 + d.score * 0.0045);
+
+            // Physique verticale du Dino
+            if (!d.onGround) {
+                d.vy += 0.68;
+                d.y += d.vy;
+                if (d.y >= d.groundY) {
+                    d.y = d.groundY;
+                    d.vy = 0;
+                    d.onGround = true;
+                }
+            }
+
+            // Génération d'obstacles (Cactus néon ou Ptérodactyles)
+            d.spawnTimer--;
+            if (d.spawnTimer <= 0) {
+                const isBird = d.score > 120 && Math.random() < 0.35;
+                if (isBird) {
+                    const highFly = Math.random() < 0.55;
+                    d.obstacles.push({
+                        type: 'bird',
+                        x: 920,
+                        y: highFly ? d.groundY - 46 : d.groundY - 18,
+                        w: 42,
+                        h: 24
+                    });
+                } else {
+                    const count = Math.random() < 0.35 ? 2 : 1;
+                    d.obstacles.push({
+                        type: 'cactus',
+                        x: 920,
+                        y: d.groundY - 42,
+                        w: count * 22,
+                        h: 42
+                    });
+                }
+                d.spawnTimer = Math.max(42, Math.floor(85 - d.speed * 2.2 + Math.random() * 35));
+            }
+
+            // Déplacement et collisions
+            const dinoH = d.ducking ? 26 : 46;
+            const dinoW = d.ducking ? 46 : 34;
+            const dinoTop = d.y - dinoH;
+
+            for (let i = d.obstacles.length - 1; i >= 0; i--) {
+                const ob = d.obstacles[i];
+                ob.x -= d.speed;
+
+                // Boîte de collision tolérante
+                if (d.x + dinoW - 6 > ob.x + 4 && d.x + 6 < ob.x + ob.w - 4 &&
+                    dinoTop + dinoH - 4 > ob.y + 4 && dinoTop + 4 < ob.y + ob.h - 4) {
+                    d.gameOver = true;
+                    const intScore = Math.floor(d.score);
+                    if (intScore > dinoBestScore) dinoBestScore = intScore;
+                    playTone(165, "4n");
+                }
+
+                if (ob.x + ob.w < -40) d.obstacles.splice(i, 1);
+            }
+
+            const dispScore = String(Math.floor(d.score)).padStart(5, '0');
+            const dispBest = String(Math.max(dinoBestScore, Math.floor(d.score))).padStart(5, '0');
+            document.getElementById('dino-score').textContent = dispScore;
+            document.getElementById('dino-best').textContent = dispBest;
+        }
+
+        function drawDinoScene(canvas) {
+            const ctx = canvas.getContext('2d');
+            const d = dinoState;
+            const scale = canvas.height / 310;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.scale(scale, scale);
+
+            // Ligne d'horizon néon bleu
+            ctx.strokeStyle = '#00f3ff';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#00f3ff';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(0, d.groundY);
+            ctx.lineTo(canvas.width / scale, d.groundY);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Tirets de vitesse au sol
+            ctx.fillStyle = 'rgba(0, 243, 255, 0.45)';
+            const dashOffset = -(d.frame * d.speed) % 60;
+            for (let gx = dashOffset; gx < canvas.width / scale + 60; gx += 60) {
+                ctx.fillRect(gx, d.groundY + 10, 24, 3);
+            }
+
+            // Dessin des Obstacles
+            d.obstacles.forEach(ob => {
+                if (ob.type === 'cactus') {
+                    ctx.fillStyle = '#ff003c';
+                    ctx.shadowColor = '#ff003c';
+                    ctx.shadowBlur = 14;
+                    ctx.fillRect(ob.x + 5, ob.y, ob.w - 10, ob.h);
+                    ctx.fillRect(ob.x, ob.y + 12, ob.w, 10);
+                } else {
+                    // Ptérodactyle néon jaune
+                    ctx.fillStyle = '#ffe600';
+                    ctx.shadowColor = '#ffe600';
+                    ctx.shadowBlur = 14;
+                    const wingY = Math.sin(d.frame * 0.35) * 8;
+                    ctx.beginPath();
+                    ctx.moveTo(ob.x, ob.y + 12);
+                    ctx.lineTo(ob.x + ob.w, ob.y + 10);
+                    ctx.lineTo(ob.x + 18, ob.y + 12 + wingY);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            });
+            ctx.shadowBlur = 0;
+
+            // Dessin du Dino Cybernétique Vert
+            const dinoH = d.ducking ? 26 : 46;
+            const dinoW = d.ducking ? 46 : 34;
+            const topY = d.y - dinoH;
+
+            ctx.fillStyle = '#00ff66';
+            ctx.shadowColor = '#00ff66';
+            ctx.shadowBlur = 15;
+            ctx.fillRect(d.x, topY, dinoW, dinoH);
+
+            // Oeil néon bleu
+            ctx.fillStyle = '#05060c';
+            ctx.fillRect(d.x + dinoW - 11, topY + 6, 5, 5);
+
+            // Animation des pattes
+            if (d.onGround && !d.gameOver) {
+                const legShift = Math.floor(d.frame / 5) % 2 === 0 ? 0 : 8;
+                ctx.fillStyle = '#00f3ff';
+                ctx.fillRect(d.x + 6 + legShift, d.y, 6, 5);
+            }
+            ctx.shadowBlur = 0;
+
+            // Écran Game Over intégré
+            if (d.gameOver) {
+                ctx.fillStyle = 'rgba(5, 6, 12, 0.72)';
+                ctx.fillRect(0, 0, canvas.width / scale, 310);
+                ctx.font = '900 26px Orbitron, sans-serif';
+                ctx.fillStyle = '#ff003c';
+                ctx.textAlign = 'center';
+                ctx.fillText('GAME OVER', (canvas.width / scale) / 2, 135);
+
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillStyle = '#ffe600';
+                const retryTxt = currentLang === 'fr'
+                    ? 'Appuyez sur Espace ou cliquez pour rejouer'
+                    : 'Press Space or click to play again';
+                ctx.fillText(retryTxt, (canvas.width / scale) / 2, 168);
+                ctx.textAlign = 'left';
+            }
+
+            ctx.restore();
+        }
+
+        // Initialisation au chargement de la page
+        window.onload = function() {
+            resetTTT();
+            resetChessGame();
+            initBlockBlast();
+            initStickmanHook();
+            initDinoGame();
+            renderReviews();
+        };
+
+        window.addEventListener('resize', () => {
+            resizeStickmanCanvas();
+            resizeDinoCanvas();
+        });
+    </script>
+</body>
+</html>
